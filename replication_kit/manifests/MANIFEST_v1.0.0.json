@@ -1,0 +1,56 @@
+{
+  "manifest_version": "1.0.0",
+  "release_tag": "v1.0.0_frozen",
+  "timestamp_utc": "2026-08-21T13:59:41.762085+00:00",
+  "epistemic_status": "STRUCTURAL_RECOVERY",
+  "components": {
+    "dsl": {
+      "src/dsl/dsl.py": "91f059442c86ffe3cf374c3478ed7ebfe6baf133449d99aeb6780aa747f1e3d2",
+      "src/dsl/primitives.py": "ce8b40456748277b2a21e843cb62db542051d15a2a6c2f328d232b78b78c3332",
+      "src/dsl/models.py": "149a364852cb08348643b7bc99fcc2cf534ba58f01fe4eadabcf6fe8cc8aa6b1"
+    },
+    "representation": {
+      "src/representation/models.py": "f37f7007295291b7b9988e84b3dcc4ab2b11482a66d8cd52dc99835990764044",
+      "src/representation/builder.py": "34d99911386d3116c2ecff6b220ce53ccd99ee98911a794d78c5e93f083d5bda"
+    },
+    "synthesis": {
+      "src/synthesis/enumerative.py": "6034e4cf36ffa7e200dbb08113540019f572b0e0bdbc7b16a60807c95bea77fb",
+      "src/synthesis/unsupervised.py": "1e300056a85eeb732025a6d38bc8af9a7d156e32397104f44f92be86e4526f1e"
+    },
+    "inference": {
+      "src/inference/bayesian.py": "9cd37c6753ddc224126ecddbba95dd19f01ec94986523f211ef346d67fc3203f"
+    },
+    "mdl": {
+      "src/mdl/engine.py": "11c491f84b723a764d3792435422dfad552256bf78e641e96d599bfd1164884f"
+    },
+    "null_models": {
+      "src/null_models/m0.py": "b68ffa5af4a9bcf53a64c73419f3511cf27d4264f7c9332aaa77102ca3dd0382",
+      "src/null_models/advanced_nulls.py": "5fee30cfe067c2730f352811a5c9750d51ea2870373b5e2064e40043f43844de"
+    },
+    "validation": {
+      "src/validation/identifiability.py": "36f42eb988289d5082134f273e0b10be1978f3d6a27cee0da33bb1d3a478c531",
+      "src/validation/sensitivity.py": "94da76f5a75a3214ae67de68bbd1551b867cd5b4310ce2be9ff2c9a4b18cc658",
+      "src/validation/automated_invariants.py": "969f498321457be48a5919f33766f94afdf0c714f8ba5bb572ff8ec92f6fa356",
+      "src/validation/adversarial.py": "860f356a919930c8ecdc8b1f6fe830f85568261cfe2a5bf8fdf6c2eb6acf6daf"
+    },
+    "observation": {
+      "src/observation/models.py": "fb74ce3efebcc44ebcf638a38ac8bfd40d25516496e074f95a9a04f0e7cee05d",
+      "src/observation/synthetic_corpus.py": "f5faa909a3c81aab253e6ba50a0db28a81ca4603b81c55b919a33ea5b722b433",
+      "src/observation/historical_corpus.py": "9a2dca0ea218b989792d0231b52d576311fcceaf246a5cf547597538ab2ce7ee"
+    },
+    "historical": {
+      "src/historical/historical_interpretation.py": "d69a222e9510cab336ac290f90d90ac63fb04a9770167b7c5022fbf6d5ad2b5c"
+    },
+    "experiments": {
+      "src/experiments/runner.py": "76eef4a6e7dbabdc49618a4b1faab5151ca17ff894b30b412b3fcb61c946bce7",
+      "src/experiments/preregistration.py": "aff384a0bb364bdc5b38cdf4071433ab36ac7a0614748f89d920e006fdeeeeee"
+    },
+    "blind_reports": {
+      "reports/TAB_RECIPROCAL_CBS10201_blind_report.md": "b0f70ba36edcf33279cdd7c5f63ad809c84354389de3e07ce853aa9978a9a752",
+      "reports/TAB_SQUARE_YBC7289_blind_report.md": "569aa1f05c3bdd857dddb9103b1084fbf6fec14d1fa0d2f9afd42a25359d58fb",
+      "reports/TAB_BM13901_PB1_blind_report.md": "9c2baa0b79f9675b8ae200e117abda00b8615db03387bc03c1063e118dc6aa92",
+      "reports/TAB_PLIMPTON_322_blind_report.md": "b42a081bc0becb49d687a3cf0d863698b2b1fb0950be0a5a50c8f1e97e582b08"
+    }
+  },
+  "master_sha256": "662cdefdbf433e211fb6c64eb981e3a03f9d52a778489b3f1bed184c867bbcc5"
+}

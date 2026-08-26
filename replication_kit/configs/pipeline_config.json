@@ -1,0 +1,35 @@
+{
+  "dsl_minimal": {
+    "primitives": [
+      "ADD",
+      "SUB",
+      "MUL",
+      "DIV",
+      "COPY"
+    ],
+    "constants": [
+      "1",
+      "2"
+    ],
+    "max_search_depth": 2
+  },
+  "priors": {
+    "PRIOR_001_NEUTRAL": {
+      "lambda": 0.5,
+      "weights": {}
+    },
+    "PRIOR_002_SIMPLICITY": {
+      "lambda": 2.5,
+      "weights": {}
+    },
+    "PRIOR_003_COMPLEXITY_TOLERANT": {
+      "lambda": 0.1,
+      "weights": {}
+    }
+  },
+  "decision_thresholds": {
+    "bayes_factor_m0_threshold": 10.0,
+    "mdl_delta_significance": 3.0,
+    "precision_gate_threshold": 0.95
+  }
+}
