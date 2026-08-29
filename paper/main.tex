@@ -36,7 +36,7 @@
   \texttt{guillaume.legras@gmail.com}
 }
 
-\date{August 2026 \\[0.5em] \small \textbf{Version:} v4.1.0 \quad \textbf{Track:} Machine Learning \& Algorithmic Information Theory}
+\date{August 2026}
 
 \begin{document}
 
@@ -999,12 +999,6 @@ Family $F_{19}$ is a structured scale factor on an otherwise clean addition, not
 Each MDL decision uses $n=6$ training cells. That is the validation protocol of Section~\ref{sec:why-short}, not a restriction of the estimator to six-row tables. $N=5{,}000$ estimates the operating characteristics of that six-cell gate; it does not add Fisher information to any one table.
 
 On six points the identified object is a map $\mathcal{X}_{\mathrm{obs}}\to\mathcal{Y}$ with $|\mathcal{X}_{\mathrm{obs}}|\le 6$, which is why we report $H(\mathcal{F}\mid D)$ rather than a unique program. The expected number of corrupted training cells is $n\varepsilon=0.30$; about $1-(1-\varepsilon)^n\approx 26\%$ of non-trap tables contain at least one discrete jump, which is why exact matching recall is $18.2\%$ and why a noise channel is required at all. The null $M_0$ fits two Gaussian parameters on the same six $y$-values; a $3$-bit margin on so few cells is a working threshold, not a high-powered likelihood-ratio test. Two held-out rows exist in the generator but are unused by the frozen gate.
-
-\subsection{Changes from v1.0.0 (Option C relabeling)}
-\label{sec:version-changes}
-This manuscript supersedes the v1.0.0 preprint labeling. Two families moved into the positive class: $F_{16}$ (piecewise threshold) was Ambiguous and is Recoverable here; $F_{19}$ (addition with scale drift) was a Trap and is Recoverable here. The $40/30/20/10$ mix is unchanged as percentages. Headline recall $45.7\%$ is therefore not a like-for-like successor of a v1.0.0 recall computed on the old positive class.
-
-A relabeling diagnostic on the same frozen $N=5{,}000$ predictions (no re-enumeration) makes the definitional share explicit. $F_{16}$ and $F_{19}$ contribute $110+153=263$ of $913$ true positives ($28.8\%$). If those two families are counted as negatives, as in v1.0.0, the remaining Recoverable instances give $\mathrm{TP}=650$, $\mathrm{FN}=1044$, recall $650/1694=38.4\%$, while the $263$ accepts become false positives ($\mathrm{FP}=289$, $\mathrm{FPR}=8.7\%$, $\mathrm{PPV}=69.2\%$). Option C is a protocol choice, argued in Section~\ref{sec:n6-power} for $F_{16}$ on six-row support and by the error model for $F_{19}$, not an improvement of the enumerator.
 
 \section{Conclusion}
 \label{sec:conclusion}
