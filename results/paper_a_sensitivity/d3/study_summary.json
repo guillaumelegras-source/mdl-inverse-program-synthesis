@@ -1,0 +1,1299 @@
+{
+  "protocol": "paper_A_option_C_v1_d3",
+  "elapsed_seconds": 3184.44,
+  "invariance_precision_500_vs_max": {
+    "z": -1.1628,
+    "p_value": 0.2449,
+    "note": "Two-proportion z-test on precision; failure to reject H0 is not a proof of equality."
+  },
+  "cohorts": {
+    "50": {
+      "mdl": {
+        "tp": 17,
+        "fp": 0,
+        "tn": 30,
+        "fn": 3,
+        "n": 50,
+        "precision": 1.0,
+        "recall": 0.85,
+        "fpr": 0.0,
+        "accuracy": 0.94,
+        "f1": 0.918919,
+        "precision_ci95": [
+          0.8157,
+          1.0
+        ],
+        "recall_ci95": [
+          0.6396,
+          0.9476
+        ],
+        "fpr_ci95": [
+          0.0,
+          0.1135
+        ],
+        "auroc": 0.9683
+      },
+      "beam_l1": {
+        "tp": 20,
+        "fp": 22,
+        "tn": 8,
+        "fn": 0,
+        "n": 50,
+        "precision": 0.47619,
+        "recall": 1.0,
+        "fpr": 0.733333,
+        "accuracy": 0.56,
+        "f1": 0.645161,
+        "precision_ci95": [
+          0.3336,
+          0.6228
+        ],
+        "recall_ci95": [
+          0.8389,
+          1.0
+        ],
+        "fpr_ci95": [
+          0.5555,
+          0.8582
+        ]
+      },
+      "exact_match": {
+        "tp": 11,
+        "fp": 0,
+        "tn": 30,
+        "fn": 9,
+        "n": 50,
+        "precision": 1.0,
+        "recall": 0.55,
+        "fpr": 0.0,
+        "accuracy": 0.82,
+        "f1": 0.709677,
+        "precision_ci95": [
+          0.7412,
+          1.0
+        ],
+        "recall_ci95": [
+          0.3421,
+          0.7418
+        ],
+        "fpr_ci95": [
+          0.0,
+          0.1135
+        ]
+      },
+      "entropy": {
+        "mean": 3.9256,
+        "bic1": 179.96,
+        "bic2": 191.68,
+        "identifiable_frac": 0.0,
+        "underdetermined_frac": 0.72
+      },
+      "by_family_mdl": {
+        "F02_RATIONAL_CROSS_RATIO": {
+          "n": 2,
+          "accept": 2,
+          "y_true": 2
+        },
+        "F03_LINEAR_RECURRENCE_FIBO": {
+          "n": 2,
+          "accept": 2,
+          "y_true": 2
+        },
+        "F04_LINEAR_RECURRENCE_LUCAS": {
+          "n": 2,
+          "accept": 2,
+          "y_true": 2
+        },
+        "F05_ARITHMETICO_GEOMETRIC": {
+          "n": 2,
+          "accept": 2,
+          "y_true": 2
+        },
+        "F06_DAG_SHARED_QUADRATIC": {
+          "n": 2,
+          "accept": 2,
+          "y_true": 2
+        },
+        "F07_DAG_TRIANGULAR": {
+          "n": 2,
+          "accept": 2,
+          "y_true": 2
+        },
+        "F08_DAG_HERON_AREA": {
+          "n": 2,
+          "accept": 0,
+          "y_true": 2
+        },
+        "F11_GEOMETRIC_SCALING": {
+          "n": 1,
+          "accept": 1,
+          "y_true": 1
+        },
+        "F12_GEOMETRIC_SIMILARITY": {
+          "n": 1,
+          "accept": 1,
+          "y_true": 1
+        },
+        "F13_METROLOGICAL_TABLE_60": {
+          "n": 1,
+          "accept": 0,
+          "y_true": 1
+        },
+        "F14_METROLOGICAL_CAPACITY_GUR": {
+          "n": 1,
+          "accept": 1,
+          "y_true": 1
+        },
+        "F16_PIECEWISE_STEP_FUNCTION": {
+          "n": 1,
+          "accept": 1,
+          "y_true": 1
+        },
+        "F19_STRUCTURED_SPURIOUS_NOISE": {
+          "n": 1,
+          "accept": 1,
+          "y_true": 1
+        },
+        "F01_RATIONAL_HARMONIC": {
+          "n": 4,
+          "accept": 0,
+          "y_true": 0
+        },
+        "F09_HIDDEN_STATE_ACCUMULATOR": {
+          "n": 4,
+          "accept": 0,
+          "y_true": 0
+        },
+        "F10_HIDDEN_STATE_MOVING_AVERAGE": {
+          "n": 4,
+          "accept": 0,
+          "y_true": 0
+        },
+        "F15_DISCRETE_MODULAR_RESIDUE": {
+          "n": 3,
+          "accept": 0,
+          "y_true": 0
+        },
+        "F17_CHAOTIC_EXPONENTIAL_TRAP": {
+          "n": 5,
+          "accept": 0,
+          "y_true": 0
+        },
+        "F18_CONTRADICTORY_EQUIVALENCE_TRAP": {
+          "n": 5,
+          "accept": 0,
+          "y_true": 0
+        },
+        "F20_PURE_EMPIRICAL_NOISE": {
+          "n": 5,
+          "accept": 0,
+          "y_true": 0
+        }
+      }
+    },
+    "100": {
+      "mdl": {
+        "tp": 35,
+        "fp": 0,
+        "tn": 60,
+        "fn": 5,
+        "n": 100,
+        "precision": 1.0,
+        "recall": 0.875,
+        "fpr": 0.0,
+        "accuracy": 0.95,
+        "f1": 0.933333,
+        "precision_ci95": [
+          0.9011,
+          1.0
+        ],
+        "recall_ci95": [
+          0.7389,
+          0.9454
+        ],
+        "fpr_ci95": [
+          0.0,
+          0.0602
+        ],
+        "auroc": 0.9708
+      },
+      "beam_l1": {
+        "tp": 40,
+        "fp": 43,
+        "tn": 17,
+        "fn": 0,
+        "n": 100,
+        "precision": 0.481928,
+        "recall": 1.0,
+        "fpr": 0.716667,
+        "accuracy": 0.57,
+        "f1": 0.650407,
+        "precision_ci95": [
+          0.3776,
+          0.5878
+        ],
+        "recall_ci95": [
+          0.9124,
+          1.0
+        ],
+        "fpr_ci95": [
+          0.5923,
+          0.8149
+        ]
+      },
+      "exact_match": {
+        "tp": 19,
+        "fp": 0,
+        "tn": 60,
+        "fn": 21,
+        "n": 100,
+        "precision": 1.0,
+        "recall": 0.475,
+        "fpr": 0.0,
+        "accuracy": 0.79,
+        "f1": 0.644068,
+        "precision_ci95": [
+          0.8318,
+          1.0
+        ],
+        "recall_ci95": [
+          0.3294,
+          0.625
+        ],
+        "fpr_ci95": [
+          0.0,
+          0.0602
+        ]
+      },
+      "entropy": {
+        "mean": 3.8879,
+        "bic1": 366.69,
+        "bic2": 378.2,
+        "identifiable_frac": 0.0,
+        "underdetermined_frac": 0.7
+      },
+      "by_family_mdl": {
+        "F02_RATIONAL_CROSS_RATIO": {
+          "n": 4,
+          "accept": 4,
+          "y_true": 4
+        },
+        "F03_LINEAR_RECURRENCE_FIBO": {
+          "n": 3,
+          "accept": 3,
+          "y_true": 3
+        },
+        "F04_LINEAR_RECURRENCE_LUCAS": {
+          "n": 3,
+          "accept": 3,
+          "y_true": 3
+        },
+        "F05_ARITHMETICO_GEOMETRIC": {
+          "n": 3,
+          "accept": 3,
+          "y_true": 3
+        },
+        "F06_DAG_SHARED_QUADRATIC": {
+          "n": 3,
+          "accept": 3,
+          "y_true": 3
+        },
+        "F07_DAG_TRIANGULAR": {
+          "n": 3,
+          "accept": 3,
+          "y_true": 3
+        },
+        "F08_DAG_HERON_AREA": {
+          "n": 3,
+          "accept": 0,
+          "y_true": 3
+        },
+        "F11_GEOMETRIC_SCALING": {
+          "n": 3,
+          "accept": 3,
+          "y_true": 3
+        },
+        "F12_GEOMETRIC_SIMILARITY": {
+          "n": 3,
+          "accept": 3,
+          "y_true": 3
+        },
+        "F13_METROLOGICAL_TABLE_60": {
+          "n": 3,
+          "accept": 1,
+          "y_true": 3
+        },
+        "F14_METROLOGICAL_CAPACITY_GUR": {
+          "n": 3,
+          "accept": 3,
+          "y_true": 3
+        },
+        "F16_PIECEWISE_STEP_FUNCTION": {
+          "n": 3,
+          "accept": 3,
+          "y_true": 3
+        },
+        "F19_STRUCTURED_SPURIOUS_NOISE": {
+          "n": 3,
+          "accept": 3,
+          "y_true": 3
+        },
+        "F01_RATIONAL_HARMONIC": {
+          "n": 8,
+          "accept": 0,
+          "y_true": 0
+        },
+        "F09_HIDDEN_STATE_ACCUMULATOR": {
+          "n": 8,
+          "accept": 0,
+          "y_true": 0
+        },
+        "F10_HIDDEN_STATE_MOVING_AVERAGE": {
+          "n": 7,
+          "accept": 0,
+          "y_true": 0
+        },
+        "F15_DISCRETE_MODULAR_RESIDUE": {
+          "n": 7,
+          "accept": 0,
+          "y_true": 0
+        },
+        "F17_CHAOTIC_EXPONENTIAL_TRAP": {
+          "n": 10,
+          "accept": 0,
+          "y_true": 0
+        },
+        "F18_CONTRADICTORY_EQUIVALENCE_TRAP": {
+          "n": 10,
+          "accept": 0,
+          "y_true": 0
+        },
+        "F20_PURE_EMPIRICAL_NOISE": {
+          "n": 10,
+          "accept": 0,
+          "y_true": 0
+        }
+      }
+    },
+    "250": {
+      "mdl": {
+        "tp": 88,
+        "fp": 0,
+        "tn": 150,
+        "fn": 12,
+        "n": 250,
+        "precision": 1.0,
+        "recall": 0.88,
+        "fpr": 0.0,
+        "accuracy": 0.952,
+        "f1": 0.93617,
+        "precision_ci95": [
+          0.9582,
+          1.0
+        ],
+        "recall_ci95": [
+          0.8019,
+          0.93
+        ],
+        "fpr_ci95": [
+          0.0,
+          0.025
+        ],
+        "auroc": 0.962
+      },
+      "beam_l1": {
+        "tp": 99,
+        "fp": 102,
+        "tn": 48,
+        "fn": 1,
+        "n": 250,
+        "precision": 0.492537,
+        "recall": 0.99,
+        "fpr": 0.68,
+        "accuracy": 0.588,
+        "f1": 0.657807,
+        "precision_ci95": [
+          0.4242,
+          0.5611
+        ],
+        "recall_ci95": [
+          0.9455,
+          0.9982
+        ],
+        "fpr_ci95": [
+          0.6017,
+          0.7494
+        ]
+      },
+      "exact_match": {
+        "tp": 53,
+        "fp": 0,
+        "tn": 150,
+        "fn": 47,
+        "n": 250,
+        "precision": 1.0,
+        "recall": 0.53,
+        "fpr": 0.0,
+        "accuracy": 0.812,
+        "f1": 0.69281,
+        "precision_ci95": [
+          0.9324,
+          1.0
+        ],
+        "recall_ci95": [
+          0.4329,
+          0.6249
+        ],
+        "fpr_ci95": [
+          0.0,
+          0.025
+        ]
+      },
+      "entropy": {
+        "mean": 3.7974,
+        "bic1": 903.74,
+        "bic2": 904.51,
+        "identifiable_frac": 0.0,
+        "underdetermined_frac": 0.672
+      },
+      "by_family_mdl": {
+        "F02_RATIONAL_CROSS_RATIO": {
+          "n": 8,
+          "accept": 8,
+          "y_true": 8
+        },
+        "F03_LINEAR_RECURRENCE_FIBO": {
+          "n": 8,
+          "accept": 8,
+          "y_true": 8
+        },
+        "F04_LINEAR_RECURRENCE_LUCAS": {
+          "n": 8,
+          "accept": 8,
+          "y_true": 8
+        },
+        "F05_ARITHMETICO_GEOMETRIC": {
+          "n": 8,
+          "accept": 8,
+          "y_true": 8
+        },
+        "F06_DAG_SHARED_QUADRATIC": {
+          "n": 8,
+          "accept": 8,
+          "y_true": 8
+        },
+        "F07_DAG_TRIANGULAR": {
+          "n": 8,
+          "accept": 8,
+          "y_true": 8
+        },
+        "F08_DAG_HERON_AREA": {
+          "n": 8,
+          "accept": 1,
+          "y_true": 8
+        },
+        "F11_GEOMETRIC_SCALING": {
+          "n": 8,
+          "accept": 8,
+          "y_true": 8
+        },
+        "F12_GEOMETRIC_SIMILARITY": {
+          "n": 8,
+          "accept": 8,
+          "y_true": 8
+        },
+        "F13_METROLOGICAL_TABLE_60": {
+          "n": 7,
+          "accept": 2,
+          "y_true": 7
+        },
+        "F14_METROLOGICAL_CAPACITY_GUR": {
+          "n": 7,
+          "accept": 7,
+          "y_true": 7
+        },
+        "F16_PIECEWISE_STEP_FUNCTION": {
+          "n": 7,
+          "accept": 7,
+          "y_true": 7
+        },
+        "F19_STRUCTURED_SPURIOUS_NOISE": {
+          "n": 7,
+          "accept": 7,
+          "y_true": 7
+        },
+        "F01_RATIONAL_HARMONIC": {
+          "n": 19,
+          "accept": 0,
+          "y_true": 0
+        },
+        "F09_HIDDEN_STATE_ACCUMULATOR": {
+          "n": 19,
+          "accept": 0,
+          "y_true": 0
+        },
+        "F10_HIDDEN_STATE_MOVING_AVERAGE": {
+          "n": 19,
+          "accept": 0,
+          "y_true": 0
+        },
+        "F15_DISCRETE_MODULAR_RESIDUE": {
+          "n": 18,
+          "accept": 0,
+          "y_true": 0
+        },
+        "F17_CHAOTIC_EXPONENTIAL_TRAP": {
+          "n": 25,
+          "accept": 0,
+          "y_true": 0
+        },
+        "F18_CONTRADICTORY_EQUIVALENCE_TRAP": {
+          "n": 25,
+          "accept": 0,
+          "y_true": 0
+        },
+        "F20_PURE_EMPIRICAL_NOISE": {
+          "n": 25,
+          "accept": 0,
+          "y_true": 0
+        }
+      }
+    },
+    "500": {
+      "mdl": {
+        "tp": 176,
+        "fp": 6,
+        "tn": 294,
+        "fn": 24,
+        "n": 500,
+        "precision": 0.967033,
+        "recall": 0.88,
+        "fpr": 0.02,
+        "accuracy": 0.94,
+        "f1": 0.921466,
+        "precision_ci95": [
+          0.93,
+          0.9848
+        ],
+        "recall_ci95": [
+          0.8277,
+          0.918
+        ],
+        "fpr_ci95": [
+          0.0092,
+          0.0429
+        ],
+        "auroc": 0.9489
+      },
+      "beam_l1": {
+        "tp": 195,
+        "fp": 211,
+        "tn": 89,
+        "fn": 5,
+        "n": 500,
+        "precision": 0.480296,
+        "recall": 0.975,
+        "fpr": 0.703333,
+        "accuracy": 0.568,
+        "f1": 0.643564,
+        "precision_ci95": [
+          0.4321,
+          0.5289
+        ],
+        "recall_ci95": [
+          0.9428,
+          0.9893
+        ],
+        "fpr_ci95": [
+          0.6493,
+          0.7522
+        ]
+      },
+      "exact_match": {
+        "tp": 112,
+        "fp": 1,
+        "tn": 299,
+        "fn": 88,
+        "n": 500,
+        "precision": 0.99115,
+        "recall": 0.56,
+        "fpr": 0.003333,
+        "accuracy": 0.822,
+        "f1": 0.715655,
+        "precision_ci95": [
+          0.9516,
+          0.9984
+        ],
+        "recall_ci95": [
+          0.4907,
+          0.627
+        ],
+        "fpr_ci95": [
+          0.0006,
+          0.0186
+        ]
+      },
+      "entropy": {
+        "mean": 3.93,
+        "bic1": 1772.13,
+        "bic2": 1763.76,
+        "identifiable_frac": 0.0,
+        "underdetermined_frac": 0.712
+      },
+      "by_family_mdl": {
+        "F02_RATIONAL_CROSS_RATIO": {
+          "n": 16,
+          "accept": 16,
+          "y_true": 16
+        },
+        "F03_LINEAR_RECURRENCE_FIBO": {
+          "n": 16,
+          "accept": 16,
+          "y_true": 16
+        },
+        "F04_LINEAR_RECURRENCE_LUCAS": {
+          "n": 16,
+          "accept": 16,
+          "y_true": 16
+        },
+        "F05_ARITHMETICO_GEOMETRIC": {
+          "n": 16,
+          "accept": 16,
+          "y_true": 16
+        },
+        "F06_DAG_SHARED_QUADRATIC": {
+          "n": 16,
+          "accept": 16,
+          "y_true": 16
+        },
+        "F07_DAG_TRIANGULAR": {
+          "n": 15,
+          "accept": 15,
+          "y_true": 15
+        },
+        "F08_DAG_HERON_AREA": {
+          "n": 15,
+          "accept": 3,
+          "y_true": 15
+        },
+        "F11_GEOMETRIC_SCALING": {
+          "n": 15,
+          "accept": 15,
+          "y_true": 15
+        },
+        "F12_GEOMETRIC_SIMILARITY": {
+          "n": 15,
+          "accept": 15,
+          "y_true": 15
+        },
+        "F13_METROLOGICAL_TABLE_60": {
+          "n": 15,
+          "accept": 3,
+          "y_true": 15
+        },
+        "F14_METROLOGICAL_CAPACITY_GUR": {
+          "n": 15,
+          "accept": 15,
+          "y_true": 15
+        },
+        "F16_PIECEWISE_STEP_FUNCTION": {
+          "n": 15,
+          "accept": 15,
+          "y_true": 15
+        },
+        "F19_STRUCTURED_SPURIOUS_NOISE": {
+          "n": 15,
+          "accept": 15,
+          "y_true": 15
+        },
+        "F01_RATIONAL_HARMONIC": {
+          "n": 38,
+          "accept": 0,
+          "y_true": 0
+        },
+        "F09_HIDDEN_STATE_ACCUMULATOR": {
+          "n": 38,
+          "accept": 0,
+          "y_true": 0
+        },
+        "F10_HIDDEN_STATE_MOVING_AVERAGE": {
+          "n": 37,
+          "accept": 0,
+          "y_true": 0
+        },
+        "F15_DISCRETE_MODULAR_RESIDUE": {
+          "n": 37,
+          "accept": 4,
+          "y_true": 0
+        },
+        "F17_CHAOTIC_EXPONENTIAL_TRAP": {
+          "n": 50,
+          "accept": 1,
+          "y_true": 0
+        },
+        "F18_CONTRADICTORY_EQUIVALENCE_TRAP": {
+          "n": 50,
+          "accept": 1,
+          "y_true": 0
+        },
+        "F20_PURE_EMPIRICAL_NOISE": {
+          "n": 50,
+          "accept": 0,
+          "y_true": 0
+        }
+      }
+    },
+    "1000": {
+      "mdl": {
+        "tp": 353,
+        "fp": 12,
+        "tn": 588,
+        "fn": 47,
+        "n": 1000,
+        "precision": 0.967123,
+        "recall": 0.8825,
+        "fpr": 0.02,
+        "accuracy": 0.941,
+        "f1": 0.922876,
+        "precision_ci95": [
+          0.9434,
+          0.9811
+        ],
+        "recall_ci95": [
+          0.8472,
+          0.9105
+        ],
+        "fpr_ci95": [
+          0.0115,
+          0.0346
+        ],
+        "auroc": 0.9522
+      },
+      "beam_l1": {
+        "tp": 387,
+        "fp": 422,
+        "tn": 178,
+        "fn": 13,
+        "n": 1000,
+        "precision": 0.478368,
+        "recall": 0.9675,
+        "fpr": 0.703333,
+        "accuracy": 0.565,
+        "f1": 0.640199,
+        "precision_ci95": [
+          0.4441,
+          0.5128
+        ],
+        "recall_ci95": [
+          0.9452,
+          0.9809
+        ],
+        "fpr_ci95": [
+          0.6656,
+          0.7385
+        ]
+      },
+      "exact_match": {
+        "tp": 210,
+        "fp": 1,
+        "tn": 599,
+        "fn": 190,
+        "n": 1000,
+        "precision": 0.995261,
+        "recall": 0.525,
+        "fpr": 0.001667,
+        "accuracy": 0.809,
+        "f1": 0.687398,
+        "precision_ci95": [
+          0.9736,
+          0.9992
+        ],
+        "recall_ci95": [
+          0.4761,
+          0.5735
+        ],
+        "fpr_ci95": [
+          0.0003,
+          0.0094
+        ]
+      },
+      "entropy": {
+        "mean": 3.928,
+        "bic1": 3513.36,
+        "bic2": 3466.27,
+        "identifiable_frac": 0.001,
+        "underdetermined_frac": 0.729
+      },
+      "by_family_mdl": {
+        "F02_RATIONAL_CROSS_RATIO": {
+          "n": 31,
+          "accept": 30,
+          "y_true": 31
+        },
+        "F03_LINEAR_RECURRENCE_FIBO": {
+          "n": 31,
+          "accept": 31,
+          "y_true": 31
+        },
+        "F04_LINEAR_RECURRENCE_LUCAS": {
+          "n": 31,
+          "accept": 31,
+          "y_true": 31
+        },
+        "F05_ARITHMETICO_GEOMETRIC": {
+          "n": 31,
+          "accept": 31,
+          "y_true": 31
+        },
+        "F06_DAG_SHARED_QUADRATIC": {
+          "n": 31,
+          "accept": 31,
+          "y_true": 31
+        },
+        "F07_DAG_TRIANGULAR": {
+          "n": 31,
+          "accept": 31,
+          "y_true": 31
+        },
+        "F08_DAG_HERON_AREA": {
+          "n": 31,
+          "accept": 6,
+          "y_true": 31
+        },
+        "F11_GEOMETRIC_SCALING": {
+          "n": 31,
+          "accept": 31,
+          "y_true": 31
+        },
+        "F12_GEOMETRIC_SIMILARITY": {
+          "n": 31,
+          "accept": 31,
+          "y_true": 31
+        },
+        "F13_METROLOGICAL_TABLE_60": {
+          "n": 31,
+          "accept": 10,
+          "y_true": 31
+        },
+        "F14_METROLOGICAL_CAPACITY_GUR": {
+          "n": 30,
+          "accept": 30,
+          "y_true": 30
+        },
+        "F16_PIECEWISE_STEP_FUNCTION": {
+          "n": 30,
+          "accept": 30,
+          "y_true": 30
+        },
+        "F19_STRUCTURED_SPURIOUS_NOISE": {
+          "n": 30,
+          "accept": 30,
+          "y_true": 30
+        },
+        "F01_RATIONAL_HARMONIC": {
+          "n": 75,
+          "accept": 0,
+          "y_true": 0
+        },
+        "F09_HIDDEN_STATE_ACCUMULATOR": {
+          "n": 75,
+          "accept": 0,
+          "y_true": 0
+        },
+        "F10_HIDDEN_STATE_MOVING_AVERAGE": {
+          "n": 75,
+          "accept": 0,
+          "y_true": 0
+        },
+        "F15_DISCRETE_MODULAR_RESIDUE": {
+          "n": 75,
+          "accept": 6,
+          "y_true": 0
+        },
+        "F17_CHAOTIC_EXPONENTIAL_TRAP": {
+          "n": 100,
+          "accept": 5,
+          "y_true": 0
+        },
+        "F18_CONTRADICTORY_EQUIVALENCE_TRAP": {
+          "n": 100,
+          "accept": 1,
+          "y_true": 0
+        },
+        "F20_PURE_EMPIRICAL_NOISE": {
+          "n": 100,
+          "accept": 0,
+          "y_true": 0
+        }
+      }
+    },
+    "2500": {
+      "mdl": {
+        "tp": 885,
+        "fp": 25,
+        "tn": 1475,
+        "fn": 115,
+        "n": 2500,
+        "precision": 0.972527,
+        "recall": 0.885,
+        "fpr": 0.016667,
+        "accuracy": 0.944,
+        "f1": 0.926702,
+        "precision_ci95": [
+          0.9598,
+          0.9813
+        ],
+        "recall_ci95": [
+          0.8637,
+          0.9033
+        ],
+        "fpr_ci95": [
+          0.0113,
+          0.0245
+        ],
+        "auroc": 0.9528
+      },
+      "beam_l1": {
+        "tp": 959,
+        "fp": 1051,
+        "tn": 449,
+        "fn": 41,
+        "n": 2500,
+        "precision": 0.477114,
+        "recall": 0.959,
+        "fpr": 0.700667,
+        "accuracy": 0.5632,
+        "f1": 0.637209,
+        "precision_ci95": [
+          0.4553,
+          0.499
+        ],
+        "recall_ci95": [
+          0.9449,
+          0.9696
+        ],
+        "fpr_ci95": [
+          0.677,
+          0.7233
+        ]
+      },
+      "exact_match": {
+        "tp": 507,
+        "fp": 2,
+        "tn": 1498,
+        "fn": 493,
+        "n": 2500,
+        "precision": 0.996071,
+        "recall": 0.507,
+        "fpr": 0.001333,
+        "accuracy": 0.802,
+        "f1": 0.671968,
+        "precision_ci95": [
+          0.9858,
+          0.9989
+        ],
+        "recall_ci95": [
+          0.476,
+          0.5379
+        ],
+        "fpr_ci95": [
+          0.0004,
+          0.0048
+        ]
+      },
+      "entropy": {
+        "mean": 3.8964,
+        "bic1": 8681.22,
+        "bic2": 8525.85,
+        "identifiable_frac": 0.0008,
+        "underdetermined_frac": 0.7212
+      },
+      "by_family_mdl": {
+        "F02_RATIONAL_CROSS_RATIO": {
+          "n": 77,
+          "accept": 74,
+          "y_true": 77
+        },
+        "F03_LINEAR_RECURRENCE_FIBO": {
+          "n": 77,
+          "accept": 77,
+          "y_true": 77
+        },
+        "F04_LINEAR_RECURRENCE_LUCAS": {
+          "n": 77,
+          "accept": 77,
+          "y_true": 77
+        },
+        "F05_ARITHMETICO_GEOMETRIC": {
+          "n": 77,
+          "accept": 77,
+          "y_true": 77
+        },
+        "F06_DAG_SHARED_QUADRATIC": {
+          "n": 77,
+          "accept": 77,
+          "y_true": 77
+        },
+        "F07_DAG_TRIANGULAR": {
+          "n": 77,
+          "accept": 77,
+          "y_true": 77
+        },
+        "F08_DAG_HERON_AREA": {
+          "n": 77,
+          "accept": 17,
+          "y_true": 77
+        },
+        "F11_GEOMETRIC_SCALING": {
+          "n": 77,
+          "accept": 77,
+          "y_true": 77
+        },
+        "F12_GEOMETRIC_SIMILARITY": {
+          "n": 77,
+          "accept": 77,
+          "y_true": 77
+        },
+        "F13_METROLOGICAL_TABLE_60": {
+          "n": 77,
+          "accept": 27,
+          "y_true": 77
+        },
+        "F14_METROLOGICAL_CAPACITY_GUR": {
+          "n": 77,
+          "accept": 77,
+          "y_true": 77
+        },
+        "F16_PIECEWISE_STEP_FUNCTION": {
+          "n": 77,
+          "accept": 75,
+          "y_true": 77
+        },
+        "F19_STRUCTURED_SPURIOUS_NOISE": {
+          "n": 76,
+          "accept": 76,
+          "y_true": 76
+        },
+        "F01_RATIONAL_HARMONIC": {
+          "n": 188,
+          "accept": 1,
+          "y_true": 0
+        },
+        "F09_HIDDEN_STATE_ACCUMULATOR": {
+          "n": 188,
+          "accept": 0,
+          "y_true": 0
+        },
+        "F10_HIDDEN_STATE_MOVING_AVERAGE": {
+          "n": 187,
+          "accept": 0,
+          "y_true": 0
+        },
+        "F15_DISCRETE_MODULAR_RESIDUE": {
+          "n": 187,
+          "accept": 13,
+          "y_true": 0
+        },
+        "F17_CHAOTIC_EXPONENTIAL_TRAP": {
+          "n": 250,
+          "accept": 9,
+          "y_true": 0
+        },
+        "F18_CONTRADICTORY_EQUIVALENCE_TRAP": {
+          "n": 250,
+          "accept": 2,
+          "y_true": 0
+        },
+        "F20_PURE_EMPIRICAL_NOISE": {
+          "n": 250,
+          "accept": 0,
+          "y_true": 0
+        }
+      }
+    },
+    "5000": {
+      "mdl": {
+        "tp": 1768,
+        "fp": 36,
+        "tn": 2964,
+        "fn": 232,
+        "n": 5000,
+        "precision": 0.980044,
+        "recall": 0.884,
+        "fpr": 0.012,
+        "accuracy": 0.9464,
+        "f1": 0.929548,
+        "precision_ci95": [
+          0.9725,
+          0.9856
+        ],
+        "recall_ci95": [
+          0.8692,
+          0.8973
+        ],
+        "fpr_ci95": [
+          0.0087,
+          0.0166
+        ],
+        "auroc": 0.952
+      },
+      "beam_l1": {
+        "tp": 1911,
+        "fp": 2099,
+        "tn": 901,
+        "fn": 89,
+        "n": 5000,
+        "precision": 0.476559,
+        "recall": 0.9555,
+        "fpr": 0.699667,
+        "accuracy": 0.5624,
+        "f1": 0.63594,
+        "precision_ci95": [
+          0.4611,
+          0.492
+        ],
+        "recall_ci95": [
+          0.9456,
+          0.9637
+        ],
+        "fpr_ci95": [
+          0.683,
+          0.7158
+        ]
+      },
+      "exact_match": {
+        "tp": 1039,
+        "fp": 5,
+        "tn": 2995,
+        "fn": 961,
+        "n": 5000,
+        "precision": 0.995211,
+        "recall": 0.5195,
+        "fpr": 0.001667,
+        "accuracy": 0.8068,
+        "f1": 0.682654,
+        "precision_ci95": [
+          0.9888,
+          0.998
+        ],
+        "recall_ci95": [
+          0.4976,
+          0.5413
+        ],
+        "fpr_ci95": [
+          0.0007,
+          0.0039
+        ]
+      },
+      "entropy": {
+        "mean": 3.8883,
+        "bic1": 17233.04,
+        "bic2": 16852.78,
+        "identifiable_frac": 0.0004,
+        "underdetermined_frac": 0.7224
+      },
+      "by_family_mdl": {
+        "F02_RATIONAL_CROSS_RATIO": {
+          "n": 154,
+          "accept": 150,
+          "y_true": 154
+        },
+        "F03_LINEAR_RECURRENCE_FIBO": {
+          "n": 154,
+          "accept": 154,
+          "y_true": 154
+        },
+        "F04_LINEAR_RECURRENCE_LUCAS": {
+          "n": 154,
+          "accept": 154,
+          "y_true": 154
+        },
+        "F05_ARITHMETICO_GEOMETRIC": {
+          "n": 154,
+          "accept": 154,
+          "y_true": 154
+        },
+        "F06_DAG_SHARED_QUADRATIC": {
+          "n": 154,
+          "accept": 154,
+          "y_true": 154
+        },
+        "F07_DAG_TRIANGULAR": {
+          "n": 154,
+          "accept": 154,
+          "y_true": 154
+        },
+        "F08_DAG_HERON_AREA": {
+          "n": 154,
+          "accept": 33,
+          "y_true": 154
+        },
+        "F11_GEOMETRIC_SCALING": {
+          "n": 154,
+          "accept": 154,
+          "y_true": 154
+        },
+        "F12_GEOMETRIC_SIMILARITY": {
+          "n": 154,
+          "accept": 154,
+          "y_true": 154
+        },
+        "F13_METROLOGICAL_TABLE_60": {
+          "n": 154,
+          "accept": 52,
+          "y_true": 154
+        },
+        "F14_METROLOGICAL_CAPACITY_GUR": {
+          "n": 154,
+          "accept": 154,
+          "y_true": 154
+        },
+        "F16_PIECEWISE_STEP_FUNCTION": {
+          "n": 153,
+          "accept": 148,
+          "y_true": 153
+        },
+        "F19_STRUCTURED_SPURIOUS_NOISE": {
+          "n": 153,
+          "accept": 153,
+          "y_true": 153
+        },
+        "F01_RATIONAL_HARMONIC": {
+          "n": 375,
+          "accept": 1,
+          "y_true": 0
+        },
+        "F09_HIDDEN_STATE_ACCUMULATOR": {
+          "n": 375,
+          "accept": 0,
+          "y_true": 0
+        },
+        "F10_HIDDEN_STATE_MOVING_AVERAGE": {
+          "n": 375,
+          "accept": 0,
+          "y_true": 0
+        },
+        "F15_DISCRETE_MODULAR_RESIDUE": {
+          "n": 375,
+          "accept": 19,
+          "y_true": 0
+        },
+        "F17_CHAOTIC_EXPONENTIAL_TRAP": {
+          "n": 500,
+          "accept": 13,
+          "y_true": 0
+        },
+        "F18_CONTRADICTORY_EQUIVALENCE_TRAP": {
+          "n": 500,
+          "accept": 3,
+          "y_true": 0
+        },
+        "F20_PURE_EMPIRICAL_NOISE": {
+          "n": 500,
+          "accept": 0,
+          "y_true": 0
+        }
+      }
+    }
+  }
+}

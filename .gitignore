@@ -12,12 +12,31 @@ build/
 env/
 .env
 .env.*
+.tectonic/
+legacy/
+archive/
+reviews/
+biblio/
+
+# Paper intermediates and local copies (canonical source is paper/main.tex)
 paper/*.log
 paper/*.aux
 paper/*.out
 paper/*.toc
 paper/*.xdv
-reviews/
+paper/*.synctex.gz
+paper/main copie*.pdf
+paper/*copie*.pdf
+paper/main_V2.pdf
+paper/main_v*.tex
+paper/paper_A.md
+paper/paper_A.pdf
 /paper_A.pdf
 /figures/
 
+# Local drafting notes (public repo keeps REVIEW_RESPONSE_V41.md only)
+FIGURE_REDESIGN.md
+METHOD_DIFF.md
+REVIEW_RESPONSE.md
+REVIEW_RESPONSE_V3.md
+REVIEW_RESPONSE_V31.md

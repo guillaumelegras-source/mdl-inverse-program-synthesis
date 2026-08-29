@@ -36,7 +36,7 @@
   \texttt{guillaume.legras@gmail.com}
 }
 
-\date{August 2026 \\[0.5em] \small \textbf{Version:} v1.3.1 \quad \textbf{Track:} Machine Learning \& Algorithmic Information Theory}
+\date{August 2026 \\[0.5em] \small \textbf{Version:} v4.1.0 \quad \textbf{Track:} Machine Learning \& Algorithmic Information Theory}
 
 \begin{document}
 
@@ -44,18 +44,20 @@
 
 \begin{center}
 \small
-\textbf{Replication:} frozen seeds and JSON artefacts in \texttt{results/paper\_a/} (source release forthcoming). \\
+\textbf{Replication:} frozen seeds and JSON artefacts live in \texttt{results/paper\_a/} of the companion repository. \\
 \textbf{License:} Creative Commons Attribution 4.0 International (CC-BY 4.0)
 \end{center}
 
 \vspace{0.5em}
 
 \begin{abstract}
-Inverse program synthesis from short numerical tables is hard when intermediate scratch-pad states $Z$ are unobserved and cell errors are discrete jumps rather than Gaussian noise. Many distinct syntax trees then realize the same finite-domain map. We study this setting with Two-Part Minimum Description Length $\mathcal{L}=L(P)+L(D\mid P,Z,E)$ over a finite arithmetic $\text{DSL}_0$, scored against a structureless null $M_0$. Operator costs are a compositional convention on that grammar, not a Kraft--McMillan proof for unrestricted nesting.
+Recovering an executable program from a short numerical table is difficult when only the inputs $X$ and the outputs $Y$ are observed. Intermediate registers $Z$ used during execution never appear in the record, and a fraction of cells are corrupted by discrete jumps---scale drift, dropped carries, arithmetic slips---rather than by Gaussian noise. Over a six-row support, many distinct syntax trees compute the same map, so unregularized search overfits slips with extra operators.
 
-The frozen protocol enumerates programs at depth $d\le 2$ on 20 generator families. Each instance is a 6-row table with discrete cell noise at rate $\varepsilon=0.05$. The positive class is the Recoverable cohort: maps the taxonomy treats as procedural targets, including noisy $d\le 2$ programs (teacher-forced addition, $y=2x$, addition with scale drift, and thresholds that often coincide with $\texttt{COPY}$ on six rows). Families whose ground-truth maps need depth $d\ge 3$ or constants outside $C_{\mathrm{init}}=\{1,2\}$ remain in that cohort and are counted as false negatives if rejected. Nested stratified prefixes run from $N=50$ to $N=5{,}000$ instances.
+Existing program synthesizers typically assume clean input--output examples, an active oracle, or a logical specification. Symbolic regressors target continuous functions under $L_2$ losses. Neither setting matches short rational tables with discrete cell errors.
 
-On $N=5{,}000$, precision is $97.2\%$ (Wilson 95\% CI $[96.0\%, 98.1\%]$) and recall $45.7\%$ ($[43.5\%, 47.8\%]$). White-noise FPR is $0/500$; aggregate $\text{FPR}=0.87\%$ ($[0.59\%, 1.27\%]$) is residual modular residue and a few chaotic-map accidents. Addition and $y=2x$ at $d\le 2$ are recovered at $615/615$ under noise; deeper DAGs are rejected rather than replaced by a wrong shallow formula. Bounded recall is a search-depth effect. Precision is stable across nested cohort sizes; a two-proportion test at $N=500$ vs $N=5{,}000$ ($Z=-1.36$, $p=0.17$) does not prove invariance. Posterior entropy is heterogeneous: a two-component GMM is preferred by BIC, without a sharp operational phase transition.
+We formulate the problem as Two-Part Minimum Description Length over a finite arithmetic domain-specific language with five operators (addition, subtraction, multiplication, division, and copy). A candidate program is scored by a frozen compositional prior plus a five-channel discrete-jump likelihood, and is accepted only if it compresses the table by a fixed margin against a structureless Gaussian-marginal null $M_0$. Operator bit-costs are fixed before any experiment; they are not learned.
+
+Each benchmark instance is a six-row table. The integer $N$ counts independent tables, not rows. On a frozen 20-family draw of $N=5{,}000$ tables with cell-error rate $\varepsilon=0.05$, the gate attains precision $97.2\%$ (Wilson 95\% CI $[96.0\%, 98.1\%]$) and recall $45.7\%$ ($[43.5\%, 47.8\%]$) against a Recoverable positive class, with white-noise false-positive rate $0/500$. Bounded recall is a search-depth ceiling: raising enumeration from depth $d=2$ to $d=3$ lifts recall to $88.4\%$ at precision $98.0\%$. The protocol is a conservative, completely enumerated decision rule for short tables. It is not a scheme for universal induction.
 \end{abstract}
 
 \vspace{0.5em}
@@ -67,23 +69,60 @@ On $N=5{,}000$, precision is $97.2\%$ (Wilson 95\% CI $[96.0\%, 98.1\%]$) and re
 \vspace{1em}
 
 \section{Introduction}
+\label{sec:intro}
 
-\subsection{Context}
-Inductive program synthesis builds executable programs from input--output specifications \citep{gulwani2011automating, ellis2021dreamcoder, cropper2022inductive}. Canonical systems assume clean traces, an active oracle, or a dense set of assertions. This paper studies the inverse setting that remains when those assumptions fail: the learner sees only a short table $D=\{(x_i,y_i)\}_{i=1}^{n}$ generated by an unknown deterministic program $P$, while every intermediate register $Z$ used during execution is missing, and a fraction of cells are corrupted by discrete jumps (scale drift, carry, arithmetic slip) rather than by Gaussian noise.
+\subsection{The inverse problem}
+The learner sees a short numerical table $D=\{(x_i,y_i)\}_{i=1}^{n}$ generated by an unknown deterministic program $P$. Inputs $X$ and outputs $Y$ are observed; every intermediate register $Z$ used during execution is missing. A fraction of cells are corrupted by discrete jumps---a one-place scale shift, a dropped carry, an arithmetic slip---rather than by Gaussian residuals. Over the observed support, many distinct Abstract Syntax Trees (ASTs) compute the same map, so unregularized search interpolates corrupted cells with extra operators.
 
-Over a finite observed support, many distinct Abstract Syntax Trees compute the same map. Point-estimate search then overfits slips with extra operators. We treat functional equivalence classes $\mathcal{F}(P)$, not individual trees, as the identifiable objects, and we accept a candidate only if Two-Part MDL compresses $D$ by a fixed margin against a structureless null $M_0$.
+We treat functional equivalence classes, not individual trees, as the identifiable objects, and we accept a candidate only if Two-Part Minimum Description Length (MDL) compresses $D$ by a fixed margin against a structureless null $M_0$. The empirical study is a synthetic 20-family benchmark. Motivating application settings are \textbf{not} evaluated here.
 
-The same bottleneck---short I/O tables, latent scratch-pads, discrete cell errors---appears in several application areas (quantized sensors, uninstrumented controllers, laboratory notebooks). Those domains motivate the noise model; they are \textbf{not} evaluated in this paper. The empirical study is a synthetic 20-family benchmark with six training rows per instance.
+\begin{figure}[htbp]
+\centering
+\resizebox{\textwidth}{!}{
+\begin{tikzpicture}[
+    box/.style={rectangle, rounded corners=5pt, draw=#1!80!black, fill=#1!10, line width=1.15pt, inner sep=9pt, align=center, font=\small, text width=3.35cm, minimum height=1.55cm},
+    arrow/.style={-{Stealth[length=7pt]}, line width=1.5pt, draw=gray!75!black}
+]
+  \node[box=gray] (obs) {\textbf{Observed table}\\[2pt] \scriptsize $D=\{(x_i,y_i)\}_{i=1}^{n}$\\ \scriptsize $Z$ latent; discrete cell noise};
+  \node[box=blue] (enum) at (4.55,0) {\textbf{AST enumeration}\\[2pt] \scriptsize finite $\text{DSL}_0$\\ \scriptsize exhaustive at $d\le 2$};
+  \node[box=teal] (mdl) at (9.10,0) {\textbf{Two-Part MDL}\\[2pt] \scriptsize $\mathcal{L}=L(P)+L(D\mid P,Z,E)$\\ \scriptsize vs.\ structureless $M_0$};
+  \node[box=orange] (gate) at (13.65,0) {\textbf{Accept / Reject}\\[2pt] \scriptsize accept iff $\Delta\mathcal{L}>3$ bits\\ \scriptsize else prefer $M_0$};
+  \draw[arrow] (obs) -- (enum);
+  \draw[arrow] (enum) -- (mdl);
+  \draw[arrow] (mdl) -- (gate);
+\end{tikzpicture}
+}
+\caption{Inference pipeline. No experimental numbers: the gate is a description-length comparison on a completely enumerated finite pool, not a trained classifier.}
+\label{fig:intro-pipeline}
+\end{figure}
 
-\subsection{The Three Structural Bottlenecks of Inverse Synthesis}
-Formally, unguided program synthesis from static execution tables encounters three fundamental, compounding structural bottlenecks:
+\subsection{Why short tables?}
+\label{sec:why-short}
+The \emph{validation protocol} uses $n=6$ training rows per instance. That number is not a computational shortcut and it is not a claim that the method applies only to six-row tables. It is a deliberately chosen \textbf{low-information observational regime}: the support $\mathcal{X}_{\mathrm{obs}}$ has size at most six, so reconstruction is an identifiability problem rather than a large-sample estimation problem.
+
+Three consequences follow.
+
 \begin{enumerate}
-    \item \textbf{Unobserved Latent Scratch-Pad Memory ($Z$):} Real-world algorithms execute multi-step calculations using temporary registers, variables, and accumulators ($Z$). Because only initial inputs $x$ and terminal outputs $y$ are preserved on observational records, the dynamic computational trace is completely latent. Standard likelihood models that treat outputs as direct memoryless functions of inputs fail to account for register reuse and scratch-pad state transitions.
-    \item \textbf{Non-Gaussian Discrete Structural Noise Channels ($E$):} Physical recording media, manual transcription logs, and sensor discretizations introduce errors that violate continuous Gaussian assumptions. Observational tables are corrupted by discrete arithmetic slips, positional base-scale shifts (e.g., decimal or sexagesimal floating shifts $b^{\pm 1}$), dropped carries, and scratch-pad register leakage (where an intermediate scratch-pad value is mistakenly recorded instead of the final result). Treating these corruptions as Gaussian residuals forces continuous regressors to overfit discrete slips with hallucinatory high-degree terms.
-    \item \textbf{Combinatorial Semantic Degeneracy \& Non-Identifiability:} Over finite discrete domains, infinitely many syntactically distinct programs compute identical input-output mappings:
-    $$\llbracket P_1 \rrbracket(x) = \llbracket P_2 \rrbracket(x) = \dots = \llbracket P_\infty \rrbracket(x), \quad \forall x \in \mathcal{X}_{\text{obs}}$$
-    In unregularized point-estimate search, the posterior distribution over syntax trees collapses into an unidentifiable plateau. Without a principled complexity penalty, search heuristics favor arbitrarily complex expressions that fit corrupted points exactly.
+    \item \textbf{Few observations.} Six cells are a weak per-table test. The expected number of corrupted training cells is $n\varepsilon=0.30$; about $1-(1-\varepsilon)^n\approx 26\%$ of non-trap tables contain at least one discrete jump.
+    \item \textbf{Observational equivalence.} On that support, $\texttt{ADD}(x_0,x_0)$ and $\texttt{MUL}(\texttt{CONST}(2),x_0)$ agree everywhere they are evaluated, as do many deeper trees that coincide on $\mathcal{X}_{\mathrm{obs}}$. Identifiability is therefore hard: the data cannot name a unique AST. The identifiable object is a class $\mathcal{F}(P)$ (Section~\ref{sec:theory}).
+    \item \textbf{$N$ counts tables, never rows.} $N=5{,}000$ estimates the operating characteristics of a six-cell gate across independent tables. It does not add rows to any table (Section~\ref{sec:n6-power}).
 \end{enumerate}
+
+The protocol uses this regime \emph{because} it is the most demanding one in which a conservative gate can still be completely enumerated: few observations, many observationally equivalent programs, and discrete jumps that break exact matching. The \emph{method}---Two-Part length, a frozen prior, a discrete-jump likelihood, and an $M_0$ test---does not depend on $n=6$ and is not limited to six-row tables. A study with larger per-table row counts is a different validation, not a change of estimator. We do not vary $n$ in this paper.
+
+\subsection{Three families of existing methods}
+Three research lineages touch the problem and miss a different piece of it. Section~\ref{sec:related} compares them on hypothesis class, noise, search, and decision; system names appear only there.
+
+\begin{enumerate}
+    \item \textbf{Program synthesis from examples} searches a restricted language given clean input--output pairs, an oracle, or a logical specification \citep{gulwani2017program}. The present setting has neither a clean specification nor an oracle.
+    \item \textbf{Symbolic regression} recovers a continuous $f:\mathbb{R}^K\to\mathbb{R}$ under an $L_2$ residual. Discrete cell jumps have a different geometry \citep{huber1964robust}: a scale drift $y\mapsto 10\hat{y}$ is a one-event transcription error, not a huge $L_2$ outlier.
+    \item \textbf{Robust statistical inference} replaces Gaussian tails with heavier contamination models, but typically scores unstructured residuals, not named discrete channels attached to a program trace.
+\end{enumerate}
+
+The scientific gap is therefore inverse synthesis from short tables with latent intermediate state and discrete cell corruption---not continuous $L_2$ fitting, and not synthesis from a clean specification.
+
+\subsection{Three structural bottlenecks}
+The same facts compound into three bottlenecks, drawn in Figure~\ref{fig:conceptual}: latent scratch-pad $Z$, discrete structural noise $E$, and semantic degeneracy on $\mathcal{X}_{\mathrm{obs}}$. Likelihoods that treat $y$ as a memoryless function of $x$ miss register reuse. A Gaussian residual code overfits slips with extra operators. Without a complexity penalty, point-estimate search cannot choose among trees that agree on the observed support.
 
 \begin{figure}[htbp]
 \centering
@@ -93,185 +132,235 @@ Formally, unguided program synthesis from static execution tables encounters thr
     arrow/.style={-{Stealth[length=7pt]}, line width=1.4pt, draw=gray!80!black},
     annot/.style={font=\scriptsize\bfseries, text=gray!80!black, align=center}
 ]
-  % Nodes
   \node[box=blue, text width=4.0cm] (p) at (0, 0) {
-    \textbf{Program Hypothesis}\\
+    \textbf{Program hypothesis}\\
     $P \in \mathcal{P}$\\
-    \scriptsize AST / DAG over $\text{DSL}_0$\\
-    $L(P) = -\log_2 P(P)$
+    \scriptsize AST over $\text{DSL}_0$\\
+    $L(P) = \sum_v L(\mathrm{op}(v))$
   };
-
   \node[box=orange, text width=4.2cm] (z) at (5.8, 0) {
-    \textbf{Latent Scratch-Pad}\\
+    \textbf{Latent scratch-pad}\\
     $Z \in \mathcal{Z} = \mathbb{Q}^M$\\
-    \scriptsize Intermediate Registers\\
-    $Z_i = (z_{i,1}, \dots, z_{i,M})$\\
-    \textit{(Unobserved Trace)}
+    \scriptsize Intermediate registers\\
+    \textit{(unobserved)}
   };
-
   \node[box=purple, text width=4.2cm] (d) at (11.6, 0) {
-    \textbf{Corrupted Table}\\
-    $D = \{(x_i, y_i, w_i)\}_{i=1}^N$\\
-    \scriptsize Physical Record\\
-    $w_i \in [0, 1] \text{ Weights}$
+    \textbf{Observed table}\\
+    $D = \{(x_i, y_i)\}_{i=1}^n$\\
+    \scriptsize six training rows\\
+    \scriptsize $w_i\equiv 1$
   };
-
-  % Error Channels Node
   \node[box=red, text width=6.2cm] (err) at (8.7, -2.8) {
-    \textbf{Discrete Physical Error Channels $E$}\\
-    \scriptsize $P_{\text{drift}}(\beta^{\pm 1}) \;\cdot\; P_{\text{carry}}(\pm \beta) \;\cdot\; P_{\text{slip}}(\gamma^{|\Delta|}) \;\cdot\; P_{\text{reg}}(Z_i) \;\cdot\; P_{\text{fail}}$
+    \textbf{Discrete error channels $E$}\\
+    \scriptsize scale drift $\cdot$ carry $\cdot$ arithmetic slip $\cdot$ register leak $\cdot$ abort
   };
-
-  % Inference Node
   \node[box=teal, text width=11.0cm] (mdl) at (5.8, 2.6) {
-    \textbf{Two-Part Decoupled Minimum Description Length (MDL) Objective}\\
+    \textbf{Two-Part MDL}\\
     $\mathcal{L}(P, D) = L(P) + L(D \mid P, Z, E)$\\
-    \scriptsize Decision: $\mathcal{L}(P, D) < \mathcal{L}(M_0, D) - \Delta_{\text{MDL}} \quad (\Delta_{\text{MDL}} = 3.0\text{ bits})$
+    \scriptsize Accept iff $\mathcal{L}(P, D) < L(M_0, D) - \Delta_{\text{MDL}}$ with $\Delta_{\text{MDL}} = 3$ bits
   };
-
-  % Forward Generative Arrows
   \draw[arrow, blue!80!black] (p) -- node[above, annot] {Executes\\$\llbracket P \rrbracket(x)$} (z);
   \draw[arrow, orange!80!black] (z) -- node[above, annot] {Emits\\$\hat{y}_i$} (d);
   \draw[arrow, red!80!black] (err.north) -| (d.south);
   \draw[arrow, orange!80!black] (z.south) |- (err.west);
-
-  % Inverse Inference Arrows
   \draw[arrow, dashed, teal!80!black] (p.north) |- (mdl.west);
   \draw[arrow, dashed, teal!80!black] (d.north) |- (mdl.east);
-
 \end{tikzpicture}
 }
-\caption{Generative hierarchy for inverse program synthesis: program cost $L(P)$, unobserved registers $Z$, discrete error likelihood $L(D \mid P, Z, E)$, and Two-Part MDL against $M_0$.}
+\caption{Generative hierarchy. A program $P$ produces latent registers $Z$ and a predicted output; discrete error channels $E$ corrupt the recorded table $D$. Inference scores $L(P)+L(D\mid P,Z,E)$ against a structureless null $M_0$.}
 \label{fig:conceptual}
 \end{figure}
 
-\subsection{Research Objectives}
-This paper makes three claims, each tied to a measurement on the frozen protocol ($\text{DSL}_0$, $d\le 2$, $\varepsilon=0.05$, $\Delta_{\mathrm{MDL}}=3$ bits, Recoverable cohort as the positive class):
-\begin{enumerate}
-    \item \textbf{Objective 1 (What is recovered vs rejected).} Identify which maps in the 20-family taxonomy are accepted under discrete noise, and which are conservatively rejected. We expect $d\le 2$ arithmetic (including addition with scale drift) to be recovered; hidden-state recurrences, contradictions, and white noise to be rejected; and $d\ge 3$ DAGs to fail the $M_0$ test rather than be replaced by a wrong shallow program.
-    \item \textbf{Objective 2 (Stability of protocol metrics).} Report precision, recall, and FPR on nested stratified prefixes $N\in\{50,\ldots,5{,}000\}$ of one frozen draw. $N$ is the number of problem instances (six training rows each), not PAC sample size in rows. Failure to reject equality of precision across $N$ is not a proof of invariance.
-    \item \textbf{Objective 3 (Posterior entropy).} Describe $H(\mathcal{F}\mid D)$ over competitive programs. A two-component Gaussian mixture may be preferred to a unimodal fit by BIC; we do not claim a sharp operational phase transition unless most mass lies in extreme bins.
-\end{enumerate}
+\paragraph{Roadmap.}
+Section~\ref{sec:related} compares lineages on hypothesis, noise, search, and decision. Section~\ref{sec:gap} states the research gap and three contributions. Section~\ref{sec:theory} recalls Two-Part MDL. Section~\ref{sec:method} specifies the DSL, the $d=2$ budget, frozen prior costs, the five error channels, and the $M_0$ test. Section~\ref{sec:benchmark} defines the 20-family benchmark. Section~\ref{sec:results} reports an eight-map coherence check and the frozen $N=5{,}000$ study. Section~\ref{sec:domain} states the domain of validity. Section~\ref{sec:discussion} discusses threats, including combined discrete noise as future work. Section~\ref{sec:conclusion} concludes.
 
-\section{Theoretical Framework: Occam's Razor \& Generative Model}
+\section{Related Work}
+\label{sec:related}
 
-\subsection{The Minimum Description Length Principle as a Computable Occam's Razor}
-In the philosophy of science and statistical learning theory, the principle of parsimony---traditionally termed \textit{Occam's razor} (*lex parsimoniae*, William of Ockham, c. 1287--1347)---dictates that among competing hypotheses explaining observed data, the one introducing the fewest assumptions should be selected \citep{solomonoff1964formal, cover2006elements}. 
+Table~\ref{tab:related} is the comparison. Four axes---hypothesis class, noise, search, and decision---locate the present gate. System names appear here once, as coordinates, not as a second introduction.
 
-In modern algorithmic information theory, Occam's razor was mathematically formalized through Ray Solomonoff's universal theory of inductive inference \citep{solomonoff1964formal} and Andrei N. Kolmogorov's algorithmic complexity \citep{kolmogorov1965three}. Solomonoff proved that optimal prediction corresponds to weighting candidate computable programs by $2^{-K(P)}$, where $K(P)$ is the Kolmogorov complexity of program $P$ (the length of the shortest binary program that generates the data on a universal Turing machine). However, Kolmogorov complexity is strictly uncomputable due to the undecidability of the halting problem.
+Solomonoff induction and Kolmogorov complexity identify prediction with a $2^{-K}$ mixture over programs \citep{solomonoff1964formal, kolmogorov1965three}. $K(\cdot)$ is uncomputable. Rissanen's MDL and Wallace's MML make the idea operational on an explicit model class \citep{rissanen1978modeling, rissanen1989stochastic, barron1998minimum, wallace1968information, grunwald2007minimum, cover2006elements}. This paper uses a finite $\text{DSL}_0$ cost table (Kraft sum already $>1$ on the protocol pool; Section~\ref{sec:kraft-finite}) and a Two-Part test against a Gaussian-marginal $M_0$. It does not implement universal induction, NML, or a complete MML message.
 
-To overcome this fundamental uncomputability, Jorma Rissanen \citep{rissanen1978modeling, rissanen1989stochastic} introduced the \textbf{Minimum Description Length (MDL)} principle, subsequently expanded by Peter D. Gr{\"u}nwald \citep{grunwald2007minimum}. Rather than assuming an uncomputable universal Turing machine, MDL restricts the hypothesis space to an explicit, well-defined operational language (such as a Domain-Specific Language, $\text{DSL}$) whose expressions are prefix-free and decodable in finite time.
+FlashFill / PROSE, SyGuS, Sketch, and ILP search a restricted language under a specification, typically with a clean oracle or assertions \citep{gulwani2011automating, polozov2015flashmeta, alur2013sygus, solarlezama2008sketch, muggleton1995inverse, cropper2022inductive}. We score noisy rational cells and accept only if the program compresses $D$ against $M_0$.
 
-Under Two-Part MDL, learning regularities from empirical observations is mathematically equivalent to finding the shortest lossless description of the data. For a hypothesis $H \in \mathcal{P}$ and observed dataset $D$, the total description length is:
-\begin{equation}
-\mathcal{L}(H, D) = L(H) + L(D \mid H)
-\end{equation}
-where:
-\begin{itemize}
-    \item $L(H)$ is the description length of the model in bits (the cost of transmitting the program structure to a receiver).
-    \item $L(D \mid H) = -\log_2 P(D \mid H)$ is the description length of the data given the model (the number of bits required to encode the residual errors using an optimal Shannon-Fano code).
-\end{itemize}
+DeepCoder, RobustFill, and DreamCoder trade completeness for a learned proposal or a growing library \citep{balog2017deepcoder, devlin2017robustfill, ellis2021dreamcoder}. RobustFill models string-level I/O corruption, not positional rational jumps. The present protocol enumerates every tree at $d\le 2$ and does not train a policy.
 
-Crucially, when $L(H)$ is a prefix code, Two-Part MDL matches Bayesian MAP up to the evidence term \citep{grunwald2007minimum}:
-\begin{equation}
--\log_2 P(H \mid D) = L(H) + L(D \mid H) - \log_2 P(D)
-\end{equation}
-Whenever the code lengths $L(H)$ are a prefix code, Kraft--McMillan gives $\sum_{H} 2^{-L(H)}\le 1$ and Two-Part MDL matches a Bayesian MAP objective up to the evidence term. In this paper the tabulated operator costs are a \textbf{finite compositional convention} on $\text{DSL}_0$, chosen in the spirit of a prefix prior. We do \emph{not} claim a complete Kraft proof for the countable AST language generated by unrestricted nesting.
+Eureqa, AI Feynman, PySR, and Kolmogorov--Arnold networks target continuous $f:\mathbb{R}^K\to\mathbb{R}$ under $L_2$ / Gaussian residuals \citep{schmidt2009distilling, udrescu2020aifeynman, cranmer2023pysr, liu2024kan}. They are a different problem class and are not evaluated here (Section~\ref{sec:continuous-scope}).
 
-\subsection{State Spaces \& Operational Semantics}
-Let $\mathcal{X} \subseteq \mathbb{Q}^K$ denote the $K$-dimensional rational input space, and let $\mathcal{Y} \subseteq \mathbb{Q}$ denote the scalar rational output space. An observed dataset $D$ of sample size $N$ is defined as a sequence of weighted tuples:
-\begin{equation}
-D = \big\{ (x_i, y_i, w_i) \big\}_{i=1}^N, \quad x_i \in \mathcal{X}, \; y_i \in \mathcal{Y}, \; w_i \in [0, 1]
-\end{equation}
-where $w_i$ represents the observational confidence weight of sample $i$.
+\begin{table}[htbp]
+\centering
+\small
+\resizebox{\textwidth}{!}{
+\begin{tabular}{@{}l p{0.20\textwidth} p{0.16\textwidth} p{0.18\textwidth} p{0.22\textwidth}@{}}
+\toprule
+\textbf{Lineage} & \textbf{Hypothesis class} & \textbf{Noise} & \textbf{Search} & \textbf{Decision} \\
+\midrule
+Solomonoff / Kolmogorov & all programs & --- & uncomputable & $2^{-K}$ mixture \\
+Two-Part MDL / MML & explicit parametric class & statistical & --- & $L(H)+L(D\mid H)$ / message length \\
+FlashFill / SyGuS / Sketch & strings, logical specs & typically clean / oracle & version space, CEGIS & satisfy specification \\
+ILP (Progol) & relations + background knowledge & usually clean & inverse entailment & compression / coverage \\
+DeepCoder / RobustFill / DreamCoder & DSL programs & string I/O (RobustFill) & neural proposal + library & likelihood / wake--sleep \\
+Eureqa / AI Feynman / PySR / KAN & continuous $f:\mathbb{R}^K\to\mathbb{R}$ & $L_2$ / Gaussian & genetic, physics priors, neural & residual + complexity \\
+\textbf{This paper} & finite $\text{DSL}_0$ trees, $d\le 2$ & discrete cell jumps & exhaustive enumeration & Two-Part vs Gaussian $M_0$ \\
+\bottomrule
+\end{tabular}
+}
+\caption{Where the method sits. The scientific gap is not a missing universal induction scheme; it is a complete, conservative accept/reject rule for short rational tables with discrete cell noise.}
+\label{tab:related}
+\end{table}
 
-Let $\mathcal{P}$ denote the discrete, countably infinite hypothesis space of syntactically valid programs generated by an operational grammar (Domain-Specific Language, $\text{DSL}_0$). The execution of a program $P \in \mathcal{P}$ on input $x \in \mathcal{X}$ is governed by deterministic operational semantics:
-\begin{equation}
-\llbracket P \rrbracket : \mathcal{X} \longrightarrow \mathcal{Y} \cup \{\bot\}
-\end{equation}
-where $\bot$ represents a domain error or execution abort (e.g., division by zero).
+\section{Research Gap and Contributions}
+\label{sec:gap}
 
-During execution, intermediate computations generate a sequence of temporary registers on a latent scratch-pad memory:
-\begin{equation}
-Z_i = (z_{i, 1}, z_{i, 2}, \dots, z_{i, M}) \in \mathcal{Z} = \mathbb{Q}^M
-\end{equation}
-where $M$ is the register allocation depth of program $P$. The scratch-pad states $Z = \{Z_i\}_{i=1}^N$ are completely unobserved in the observational record $D$.
+The gap left by Table~\ref{tab:related} is specific. No existing line simultaneously (i)~enumerates a finite arithmetic DSL on six-row rational tables, (ii)~scores discrete cell jumps with an explicit mixture rather than an $L_2$ residual, and (iii)~accepts a program only if it compresses the table against a structureless null. Universal induction is not computable and is not attempted. Neural-guided synthesizers do not give a complete $d\le 2$ decision. Symbolic regressors do not model positional scale drift or carry slips.
 
-\subsection{Hierarchical Generative Factorization}
-We model the generation of noisy observational data as a four-component joint distribution factorizing according to the Bayesian graphical hierarchy \citep{gelman2013bayesian, vandeschoot2021bayesian}:
-\begin{equation}
-P(P, Z, E, D) = P(P) \, P(Z \mid P) \, P(E) \, P(D \mid P, Z, E)
-\end{equation}
-where:
-\begin{itemize}
-    \item $P(P)$ is the prior probability distribution over program structures in $\mathcal{P}$.
-    \item $P(Z \mid P)$ is a deterministic Dirac delta distribution $\delta(Z - \text{Trace}(P, X))$ mapping program $P$ and inputs $X$ to intermediate scratch-pad execution registers.
-    \item $P(E)$ is the prior distribution over physical error channel parameters $E = (\epsilon_{\text{drift}}, \epsilon_{\text{carry}}, \epsilon_{\text{slip}}, \epsilon_{\text{reg}})$.
-    \item $P(D \mid P, Z, E)$ is the discrete observational likelihood.
-\end{itemize}
-
-The discrete observation likelihood factorizes conditionally over the $N$ observations:
-\begin{equation}
-P(D \mid P, Z, E) = \prod_{i=1}^N \left[ (1 - \epsilon_i) \cdot \mathbb{I}\big( y_i = \llbracket P \rrbracket(x_i) \big) + \epsilon_i \cdot P_{\text{err}}\big( y_i \mid \llbracket P \rrbracket(x_i), Z_i, E \big) \right]^{w_i}
-\end{equation}
-where $\epsilon_i \in [0, 1)$ is the total error activation rate for row $i$, and $\mathbb{I}(\cdot)$ is the indicator function.
-
-\subsection{Discrete Structural Error Channels \& Generalized Jump Topologies}
-\label{sec:error-channels}
-In inverse program synthesis from empirical tables, observational errors are fundamentally non-Gaussian: rather than continuous Gaussian perturbations $\mathcal{N}(0, \sigma^2)$ centered at zero, physical corruptions correspond to \textbf{discrete structural jumps} over algebraic state manifolds. We model $P_{\text{err}}$ as a generalized compound mixture of five discrete physical noise channels parameterized by positional base $\beta \in \mathbb{N}_{\ge 2}$ ($\beta = 10$ for standard decimal records, $\beta = 60$ for sexagesimal records, $\beta = 2$ for binary registers):
+This paper makes three contributions.
 
 \begin{enumerate}
-    \item \textbf{Positional Scale Drift ($P_{\text{drift}}$):} Corresponds to a discrete Log-Uniform / Log-Laplace jump over scale exponents ($\log_\beta(y / \hat{y}) = \pm 1$), modeling accidental floating base shifts:
-    \begin{equation}
-    P_{\text{drift}}(y \mid \hat{y}) = \frac{1}{2} \, \mathbb{I}\big(y = \beta \hat{y}\big) + \frac{1}{2} \, \mathbb{I}\big(y = \hat{y}/\beta\big)
-    \end{equation}
-    \item \textbf{Positional Carry Slip ($P_{\text{carry}}$):} Models a single dropped or extraneous positional carry unit:
-    \begin{equation}
-    P_{\text{carry}}(y \mid \hat{y}) = \frac{1}{2} \, \mathbb{I}\big(y = \hat{y} + \beta\big) + \frac{1}{2} \, \mathbb{I}\big(y = \hat{y} - \beta\big)
-    \end{equation}
-    \item \textbf{Discrete Arithmetic Slip ($P_{\text{slip}}$):} Formulated as an exact two-sided symmetric Geometric (discrete Laplace) distribution over integer differences:
-    \begin{equation}
-    P_{\text{slip}}(y \mid \hat{y}) = \frac{1 - \gamma}{2\gamma} \, \gamma^{|y - \hat{y}|} \quad \text{for } y - \hat{y} \in \mathbb{Z} \setminus \{0\}
-    \end{equation}
-    where decay parameter $\gamma \in (0, 1)$ ($\gamma = 0.5$ baseline) reflects the cognitive reality that small calculation slips ($\pm 1, \pm 2$) are exponentially more probable than large deviations.
-    \item \textbf{Scratch-Pad Register Leakage ($P_{\text{reg}}$):} Models a discrete state-transition jump where an uncomputed intermediate scratch-pad register $z_{i, m} \in Z_i$ is mistakenly transcribed in place of the final output $\hat{y}$:
-    \begin{equation}
-    P_{\text{reg}}(y \mid Z_i) = \frac{1}{M - 1} \sum_{m=1}^{M - 1} \mathbb{I}\big(y = z_{i, m}\big)
-    \end{equation}
-    \item \textbf{Execution Abort Penalty ($P_{\text{fail}}$):} Assigns an extreme likelihood penalty $P_{\text{fail}} = 2^{-32}$ whenever $\llbracket P \rrbracket(x_i) = \bot$.
+    \item[\textbf{C1}] \textbf{A Two-Part MDL formulation for short tables with latent states.} Programs are scored as $\mathcal{L}=L(P)+L(D\mid P,Z,E)$ over a finite DSL. Intermediate registers $Z$ are treated as latent execution traces. A candidate is accepted only if it beats a Gaussian-marginal null $M_0$ by $\Delta_{\mathrm{MDL}}=3$ bits. Identifiable objects are functional equivalence classes on the observed support, not unique ASTs.
+    \item[\textbf{C2}] \textbf{An explicit five-channel discrete noise model.} Scale drift, positional carry, geometric arithmetic slip, scratch-pad leakage, and execution abort are given closed-form likelihoods. The mixture is the reason noisy $d\le 2$ maps remain recoverable while exact matching fails.
+    \item[\textbf{C3}] \textbf{A reproducible 20-family synthetic benchmark.} Twenty generator families span linear maps, quadratics, recurrences, hidden memory, ambiguity, contradiction, and white noise. Labels (true positive / true negative) are known by construction. Each instance is a six-row table; $N$ counts tables. The frozen protocol, seeds, and JSON artefacts are released with the paper.
 \end{enumerate}
 
-Unlike Poisson processes, which naturally describe the \textit{count of error events} $K \sim \text{Poisson}(\lambda)$ across an execution log, this jump-mixture topology directly characterizes the \textit{algebraic magnitude and discrete support} of individual cell corruptions, preventing continuous regressors from hallucinating high-degree polynomial terms to interpolate discrete slips.
+We do \emph{not} claim to solve induction in the Solomonoff sense, to identify a unique causal program from a static table, or to recover maps that lie outside $\text{DSL}_0$ at the chosen depth.
 
-\subsection{Functional Equivalence Classes $\mathcal{F}(P)$ \& Quotient Space Partitioning}
-Two syntactically distinct programs $P_1, P_2 \in \mathcal{P}$ are semantically equivalent ($P_1 \sim P_2$) if and only if their execution outputs coincide over the entire input space:
-\begin{equation}
-P_1 \sim P_2 \iff \forall x \in \mathcal{X}, \quad \llbracket P_1 \rrbracket(x) = \llbracket P_2 \rrbracket(x)
-\end{equation}
-The quotient space $\mathcal{P} / \sim$ partitions the countably infinite hypothesis space into disjoint functional equivalence classes:
-\begin{equation}
-\mathcal{F}(P) \triangleq \big\{ P' \in \mathcal{P} \;\big|\; P' \sim P \big\}
-\end{equation}
+\section{Theoretical Framework}
+\label{sec:theory}
 
-In inverse inference, observing table $D$ provides evidence for functional classes $\mathcal{F} \in \mathcal{P} / \sim$, rather than individual syntax trees. Equation~\eqref{eq:posterior-schematic} is the generative target. The frozen enumerator does \emph{not} compute that integral: it scores the finite $d\le 2$ pool by Two-Part length $\mathcal{L}$, groups programs with identical training outputs, and reports Shannon entropy of the softmax of $2^{-\mathcal{L}}$ over competitive candidates.
+\subsection{Two-Part MDL as a computable Occam's razor}
+Solomonoff and Kolmogorov formalize Occam's razor as a $2^{-K(P)}$ weighting. MDL replaces that ideal with an explicit, finitely described hypothesis class \citep{rissanen1978modeling, grunwald2007minimum}. Under Two-Part MDL a hypothesis $H$ and dataset $D$ have total description length
+\begin{equation}
+\mathcal{L}(H, D) = L(H) + L(D \mid H),
+\end{equation}
+where $L(H)$ is the cost of transmitting the model and $L(D \mid H) = -\log_2 P(D \mid H)$ is the Shannon--Fano cost of the residuals.
+
+Whenever $L(H)$ is a prefix code, Kraft--McMillan gives $\sum_{H} 2^{-L(H)}\le 1$ and Two-Part MDL matches Bayesian MAP up to the evidence term:
+\begin{equation}
+-\log_2 P(H \mid D) = L(H) + L(D \mid H) - \log_2 P(D).
+\end{equation}
+In this paper the tabulated operator costs are a \textbf{frozen compositional prior} on $\text{DSL}_0$, chosen in the spirit of a prefix prior. They are not a prefix code even on the finite enumerated pool: Section~\ref{sec:kraft-finite} reports $\sum_{T} 2^{-L(T)}>1$ at $d\le 2$. The enumerator therefore uses $2^{-L(T)}$ as an unnormalized weight (softmax on the competitive beam). We do \emph{not} claim a Kraft proof for unrestricted nesting.
+
+\subsection{State spaces and operational semantics}
+Let $\mathcal{X} \subseteq \mathbb{Q}^K$ and $\mathcal{Y} \subseteq \mathbb{Q}$ be the rational input and output spaces. An observed table is
+\begin{equation}
+D = \big\{ (x_i, y_i) \big\}_{i=1}^n, \quad x_i \in \mathcal{X}, \; y_i \in \mathcal{Y},
+\end{equation}
+with $n=6$ training rows in the frozen protocol. Row weights are identically $w_i=1$. Programs $P \in \mathcal{P}$ are generated by $\text{DSL}_0$. Execution is
+\begin{equation}
+\llbracket P \rrbracket : \mathcal{X} \longrightarrow \mathcal{Y} \cup \{\bot\},
+\end{equation}
+where $\bot$ denotes a domain error (e.g., division by zero). Intermediate registers
+\begin{equation}
+Z_i = (z_{i, 1}, \dots, z_{i, M}) \in \mathcal{Z} = \mathbb{Q}^M
+\end{equation}
+are unobserved in $D$; $M$ is the register allocation depth of $P$.
+
+\subsection{Hierarchical generative factorization}
+The joint factorizes as \citep{gelman2013bayesian}
+\begin{equation}
+P(P, Z, E, D) = P(P) \, P(Z \mid P) \, P(E) \, P(D \mid P, Z, E),
+\end{equation}
+with $P(Z \mid P)=\delta(Z - \mathrm{Trace}(P, X))$ a Dirac on the execution trace and $P(E)$ a prior on error-channel parameters. The likelihood factorizes over rows:
+\begin{equation}
+P(D \mid P, Z, E) = \prod_{i=1}^n \Bigl[ (1 - \epsilon) \cdot \mathbb{I}\bigl( y_i = \llbracket P \rrbracket(x_i) \bigr) + \epsilon \cdot P_{\text{err}}\bigl( y_i \mid \llbracket P \rrbracket(x_i), Z_i, E \bigr) \Bigr],
+\end{equation}
+where $\epsilon=0.05$ is the scorer's cell-error rate in the frozen run.
+
+\subsection{Functional equivalence classes}
+Programs $P_1, P_2$ are equivalent iff they agree on all inputs:
+\begin{equation}
+P_1 \sim P_2 \iff \forall x \in \mathcal{X}, \quad \llbracket P_1 \rrbracket(x) = \llbracket P_2 \rrbracket(x).
+\end{equation}
+The identifiable object is the class $\mathcal{F}(P)=\{P'\in\mathcal{P}:P'\sim P\}$. The frozen enumerator does \emph{not} compute the integral posterior
 \begin{equation}
 \label{eq:posterior-schematic}
-P(\mathcal{F} \mid D) \;\propto\; \sum_{P \in \mathcal{F}} P(P) \int_{\mathcal{E}} P(E) \, P(D \mid P, Z(P), E) \, dE
+P(\mathcal{F} \mid D) \;\propto\; \sum_{P \in \mathcal{F}} P(P) \int_{\mathcal{E}} P(E) \, P(D \mid P, Z(P), E) \, dE.
 \end{equation}
+It scores the finite $d\le 2$ pool by Two-Part length $\mathcal{L}$, groups programs with identical training outputs, and reports Shannon entropy of the softmax of $2^{-\mathcal{L}}$ over competitive candidates.
 
-\section{Two-Part MDL and Compositional Program Cost}
+\section{Method}
+\label{sec:method}
 
-\subsection{Tabulated costs on $\text{DSL}_0$}
-A prefix code would satisfy the Kraft--McMillan inequality \citep{cover2006elements, elias1975universal}
-\begin{equation}
-\sum_{P \in \mathcal{P}} 2^{-L(P)} \le 1.
-\end{equation}
-The frozen enumerator does not implement that sum over the countable AST language. It uses the finite cost table below: each node pays a constant $L(\mathrm{op})$ from Table~\ref{tab:dsl0}, and
+\subsection{A minimal arithmetic DSL}
+\label{sec:dsl}
+Restricted DSLs are the standard way to keep program synthesis decidable at small example counts \citep{gulwani2011automating, solarlezama2008sketch, alur2013sygus, gulwani2017program}. We use the same strategy. The frozen grammar $\text{DSL}_0$ contains five operators---\texttt{ADD}, \texttt{SUB}, \texttt{MUL}, \texttt{DIV}, \texttt{COPY}---plus terminals $\texttt{INPUT}(k)$ and integer constants from $C_{\mathrm{init}}=\{1,2\}$ (Figure~\ref{fig:dsl0}). Search does not include comparison, square root, or a constant $60$.
+
+The restriction is deliberate. A larger library would recover more Recoverable families (Heron's formula needs $\sqrt{\cdot}$; positional base-60 scaling needs the literal $60$) and would change the protocol.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{0.92\textwidth}{!}{
+\begin{tikzpicture}[
+    prim/.style={rectangle, rounded corners=3pt, draw=#1!80!black, fill=#1!12, line width=1.05pt, inner sep=6pt, font=\small\ttfamily\bfseries, minimum width=1.7cm, minimum height=0.85cm},
+    box/.style={rectangle, rounded corners=5pt, draw=gray!80!black, fill=gray!8, line width=1.15pt, inner sep=8pt, align=center, font=\small, text width=3.6cm},
+    arrow/.style={-{Stealth[length=6pt]}, line width=1.35pt, draw=gray!75!black}
+]
+  \node[prim=blue] (add) at (0,0) {ADD};
+  \node[prim=blue] (sub) at (2.3,0) {SUB};
+  \node[prim=teal] (mul) at (4.6,0) {MUL};
+  \node[prim=teal] (div) at (6.9,0) {DIV};
+  \node[prim=orange] (cpy) at (9.2,0) {COPY};
+  \node[box, text width=10.4cm] (ast) at (4.6,-1.85) {\textbf{AST}\\[-1pt] \scriptsize terminals $\texttt{INPUT}(k)$, $C_{\mathrm{init}}=\{1,2\}$};
+  \node[box] (prog) at (4.6,-3.45) {\textbf{Program $P$}\\[-1pt] \scriptsize $L(P)=\sum_v L(\mathrm{op}(v))$};
+  \foreach \n in {add,sub,mul,div,cpy} {
+    \draw[arrow] (\n.south) -- (ast.north);
+  }
+  \draw[arrow] (ast) -- (prog);
+\end{tikzpicture}
+}
+\caption{$\text{DSL}_0$ at a glance. Five operators compose into an AST; the AST is the program scored by Two-Part MDL. No experimental numbers.}
+\label{fig:dsl0}
+\end{figure}
+
+\subsection{Why $d=2$?}
+\label{sec:why-d2}
+The headline enumerator stops at depth $d=2$. That is a protocol choice, not a claim that nature is quadratic. Three independent arguments support it.
+
+\paragraph{A. Expressivity.}
+The intended maps of the Recoverable families that the $d=2$ gate is meant to recover lie in the pool: $F_{03}$, $F_{04}$, $F_{11}$, $F_{19}$ (Table~\ref{tab:expressivity}). Ambiguous, trap, and white-noise families are negatives by design; they are not ``missing depth.'' Families whose intended maps need $d=3$ or a primitive outside $\text{DSL}_0$ remain in the Recoverable cohort so that rejection is a false negative, not a silent exclusion.
+
+\paragraph{B. Exhaustive enumeration.}
+At $d\le 2$ the $K=2$ pool has $72$ trees and is scored completely on every table. The same grammar has $20{,}812$ trees at $d=3$ and $1.73\times 10^{9}$ at $d=4$ (Section~\ref{sec:combinatorics}). Exhaustiveness is the scientific claim of the protocol. A heuristic beam at larger depth would be a different method.
+
+\paragraph{C. Falsifiability.}
+Depth $d=3$ is a \textbf{horizon check} on the same tables, seeds, labels, $\varepsilon$, and $\Delta$---not a second method and not a second frozen protocol. If the $45.7\%$ headline recall were a failure of Two-Part MDL rather than of the search budget, raising $d_{\max}$ would not recover the missing Recoverable families, or it would do so by flooding the negatives. Section~\ref{sec:depth3} finds the opposite: recall rises to $88.4\%$ at precision $98.0\%$, white-noise FPR stays $0/500$, and the extra true positives are the families Table~\ref{tab:expressivity} marks as depth-$3$.
+
+\begin{table}[htbp]
+\centering
+\small
+\resizebox{\textwidth}{!}{
+\begin{tabular}{l l c p{0.40\textwidth}}
+\toprule
+\textbf{Depth in $\text{DSL}_0$} & \textbf{Recoverable families} & \textbf{\#} & \textbf{Status at the $d=2$ gate} \\
+\midrule
+$d\le 2$ (intended map) & $F_{03}$, $F_{04}$, $F_{11}$, $F_{19}$ & 4 & recovered $615/615$ \\
+$d=3$, not $d=2$ & $F_{02}$, $F_{05}$, $F_{06}$, $F_{07}$, $F_{12}$, $F_{14}$ & 6 & false negatives at $d=2$; recovered at $d=3$ \\
+Outside $\text{DSL}_0$ & $F_{08}$ ($\sqrt{\cdot}$), $F_{13}$ ($60\notin C_{\mathrm{init}}$) & 2 & residual false negatives at $d=3$ \\
+Observational / piecewise & $F_{16}$ & 1 & $110/153$ at $d=2$; $148/153$ at $d=3$ \\
+\bottomrule
+\end{tabular}
+}
+\caption{Where the 13 Recoverable families sit in $\text{DSL}_0$. Counts are a classification of intended maps, corroborated by the frozen $d=2$ family accepts and the $d=3$ horizon check (Section~\ref{sec:depth3}). The benchmark itself is unchanged.}
+\label{tab:expressivity}
+\end{table}
+
+\subsection{Frozen prior costs, not learned weights}
+\label{sec:costs}
+Each node pays a tabulated cost $L(\mathrm{op})$, and a tree $T$ pays
 \begin{equation}
 \label{eq:L-tree}
-L(T) = \sum_{v \in V(T)} L\bigl(\mathrm{op}(v)\bigr),
+L(T) = \sum_{v \in V(T)} L\bigl(\mathrm{op}(v)\bigr).
 \end{equation}
-as in \texttt{ASTNode.complexity\_bits()}. These numbers are a design convention, chosen in the spirit of a prefix prior, not a Kraft proof.
+These numbers are \textbf{frozen prior costs}, identical for every family and every table. They were fixed before any experiment. They are not estimated from benchmark accuracy, not updated during search, and not cross-validated against precision or recall.
+
+\begin{enumerate}
+    \item \textbf{Compositional prior.} $L(T)$ is a sum of node costs. A deeper tree is always more expensive, other things equal.
+    \item \textbf{Universal-coding inspiration.} Integer leaves pay $2+\log_2(1+|c|)$, in the spirit of Elias codes \citep{elias1975universal}, not a fitted PPV. Additive constructors (no domain guard) are tabulated cheaper than multiplication; division, which requires $v\neq 0$, is dearest. That ordering is a coding convention, not an optimum identified from the data.
+    \item \textbf{Fixed before experimentation.} The table was frozen before the $N=5{,}000$ run. Appendix~\ref{app:sensitivity} varies $\Delta_{\mathrm{MDL}}$ and $\varepsilon$, not $L(\mathrm{op})$.
+    \item \textbf{Identical across families.} The same $L(\mathrm{op})$ is used for Recoverable, Ambiguous, trap, and white-noise tables. No family-specific weight is learned.
+\end{enumerate}
+
+A cost-table ablation is future work. The $F_{11}$ worked example (Section~\ref{sec:worked}) shows a \emph{consequence} of the convention---$\texttt{ADD}(x_0,x_0)$ is cheaper than $\texttt{MUL}(\texttt{CONST}(2),x_0)$---not a quantity that was optimized.
 
 \begin{table}[htbp]
 \centering
@@ -279,287 +368,528 @@ as in \texttt{ASTNode.complexity\_bits()}. These numbers are a design convention
 \resizebox{\textwidth}{!}{
 \begin{tabular}{p{0.18\textwidth} c p{0.30\textwidth} p{0.14\textwidth} c l}
 \toprule
-\textbf{Primitive} & \textbf{Arity} & \textbf{Formal Semantics $\llbracket \text{Op} \rrbracket(u, v)$} & \textbf{Domain Guard} & \textbf{Cost $L(\text{Op})$} & \textbf{Encoder Tier} \\
+\textbf{Primitive} & \textbf{Arity} & \textbf{Semantics $\llbracket \text{Op} \rrbracket(u, v)$} & \textbf{Domain} & \textbf{Cost $L(\text{Op})$} & \textbf{Role} \\
 \midrule
-\texttt{INPUT(k)} & 0 & Variable extraction $x_k$ & $k < \text{dim}(\mathcal{X})$ & $1.000\text{ bit}$ & Atomic Terminal \\
-\texttt{CONST(c)} & 0 & Literal from $C_{\mathrm{init}}=\{1,2\}$ in the frozen enumerator & $c\in C_{\mathrm{init}}$ & $2.0 + L_{\mathrm{int}}(c)\text{ b}$ & Atomic Terminal \\
-\texttt{COPY(u)} & 1 & Identity register transfer $u$ & None & $0.500\text{ bit}$ & Register Operation \\
-\texttt{ADD(u, v)} & 2 & Addition $u + v$ & None & $1.500\text{ bits}$ & Base Arithmetic \\
-\texttt{SUB(u, v)} & 2 & Subtraction $u - v$ & None & $1.500\text{ bits}$ & Base Arithmetic \\
-\texttt{MUL(u, v)} & 2 & Multiplication $u \times v$ & None & $2.000\text{ bits}$ & Base Arithmetic \\
-\texttt{DIV(u, v)} & 2 & Exact rational division $u / v$ & $v \ne 0$ & $2.500\text{ bits}$ & Base Arithmetic \\
+\texttt{INPUT(k)} & 0 & $x_k$ & $k < \dim(\mathcal{X})$ & $1.000$ bit & terminal \\
+\texttt{CONST(c)} & 0 & literal from $C_{\mathrm{init}}=\{1,2\}$ & $c\in C_{\mathrm{init}}$ & $2.0 + L_{\mathrm{int}}(c)$ b & terminal \\
+\texttt{COPY(u)} & 1 & identity $u$ & none & $0.500$ bit & register \\
+\texttt{ADD(u, v)} & 2 & $u + v$ & none & $1.500$ bits & arithmetic \\
+\texttt{SUB(u, v)} & 2 & $u - v$ & none & $1.500$ bits & arithmetic \\
+\texttt{MUL(u, v)} & 2 & $u \times v$ & none & $2.000$ bits & arithmetic \\
+\texttt{DIV(u, v)} & 2 & exact rational $u / v$ & $v \ne 0$ & $2.500$ bits & arithmetic \\
 \bottomrule
 \end{tabular}
 }
-\caption{Operational $\text{DSL}_0$ used by the frozen enumerator: five operators plus terminals. Search does not include $\texttt{COMPARE}$ or other library operators.}
+\caption{Operational $\text{DSL}_0$. Costs are frozen prior costs, not fitted parameters. Integer leaves pay $L(\texttt{CONST}(c))=2+\log_2(1+|c|)$, a universal-style integer cost inspired by Elias codes \citep{elias1975universal}, not a full Elias $\gamma/\delta$ codeword. Rational constants $p/q$ are not enumerated.}
 \label{tab:dsl0}
 \end{table}
 
-For any enumerated tree $T$, $L(T)$ is exactly~\eqref{eq:L-tree}. Integer leaves in $C_{\mathrm{init}}=\{1,2\}$ pay $L(\texttt{CONST}(c))=2+\log_2(1+|c|)$, a universal-style integer cost inspired by Elias codes \citep{elias1975universal}, not a full Elias $\gamma/\delta$ codeword. Rational constants $p/q$ are not enumerated.
+When a DAG reuses an existing register $R_k$, the reference pays the terminal cost $L(\texttt{INPUT})=1$ bit rather than duplicating a sub-AST.
 
-When intermediate registers are explicitly reused in a Directed Acyclic Graph (DAG) representation, referencing an existing register $R_k \in Z$ incurs only a terminal reference cost $L(\text{INPUT}) = 1.000\text{ bit}$, avoiding the duplication penalty of re-evaluating identical sub-ASTs.
-
-\subsection{Likelihood Encoding $L(D \mid M)$}
-The negative log-likelihood of observing dataset $D$ under candidate model $M = (P, E)$ measures the residual empirical description length in bits \citep{rissanen1978modeling, grunwald2007minimum}:
+The negative log-likelihood under $M=(P,E)$ is
 \begin{equation}
-L(D \mid M) = -\sum_{i=1}^N w_i \log_2 P\big(y_i \mid \llbracket P \rrbracket(x_i), Z_i(P), E\big)
+L(D \mid M) = -\sum_{i=1}^n \log_2 P\big(y_i \mid \llbracket P \rrbracket(x_i), Z_i(P), E\big).
 \end{equation}
-where $P(y_i \mid \dots)$ is evaluated across the discrete error channels of Section~\ref{sec:error-channels}.
 
-\subsection{Model Selection Criterion \& Rejection Threshold}
-Under Two-Part Decoupled MDL, the optimal model $M^* \in \mathcal{P}$ minimizes the joint sum:
-\begin{equation}
-\mathcal{L}(M, D) = L(M) + L(D \mid M)
-\end{equation}
-To prevent overfitting on spurious correlations and noise artifacts, a candidate synthesized program $M$ is accepted if and only if it achieves a description length strictly shorter than the null hypothesis model $M_0$ (which encodes data via an empirical mean / uniform noise channel without functional structure) by an axiomatic distinguishability margin $\Delta_{\text{MDL}}$:
-\begin{equation}
-\mathcal{L}(M, D) < \mathcal{L}(M_0, D) - \Delta_{\text{MDL}}, \quad \Delta_{\text{MDL}} = 3.0\text{ bits}
-\end{equation}
-An MDL margin of $\Delta_{\text{MDL}} = 3.0\text{ bits}$ corresponds to a Bayes factor $B_{10} = 2^{3} = 8$. That is a fixed working threshold for this protocol, not a claim that Jeffreys' scale classifies $B_{10}=8$ as ``strong evidence'' \citep{kass1995bayes}.
+\subsection{Finite-pool Kraft sum}
+\label{sec:kraft-finite}
+Write $\mathcal{S}_{d,K}$ for the set of canonical syntax trees enumerated at max-depth $d$ with $K$ inputs. Canonical strings are structurally unique: commutativity is \emph{not} quotiented, so $\texttt{ADD}(x_0,x_1)$ and $\texttt{ADD}(x_1,x_0)$ are distinct. The Kraft sum on that finite set is $\kappa(d,K)=\sum_{T\in\mathcal{S}_{d,K}} 2^{-L(T)}$. Direct evaluation gives $\kappa(2,2)=3.72$, $\kappa(3,2)=19.51$, and $\kappa(3,4)=106.84$. All exceed $1$. The tabulated lengths are therefore not a prefix code even on the protocol pool \citep{cover2006elements}. Two-Part selection itself only needs $\arg\min\mathcal{L}(T,D)$ against $M_0$ and does not require Kraft. The entropy diagnostic uses a softmax of $2^{-\mathcal{L}}$ over the competitive beam ($\mathcal{L}\le \mathcal{L}_{\min}+12$ bits), which renormalizes an improper weighting. Wallace's MML would insist on a proper message \citep{wallace1968information, barron1998minimum}; we do not claim that here.
 
-As illustrated in the end-to-end pipeline of Figure \ref{fig:pipeline}, the synthesis workflow operates across four decoupled stages: data ingestion and noise detection (Stage 1), exact rational projection in $\mathbb{Q}$ (Stage 2), canonical bottom-up syntax tree enumeration with symmetry pruning (Stage 3), and Two-Part MDL arbitration against the null hypothesis $M_0$ (Stage 4).
-
-\begin{figure}[htbp]
-\centering
-\resizebox{0.95\textwidth}{!}{
-\begin{tikzpicture}[
-    stage/.style={rectangle, rounded corners=6pt, draw=#1!80!black, fill=#1!8, line width=1.2pt, inner sep=8pt, text width=3.3cm, minimum height=3.8cm, align=left},
-    arrow/.style={-{Stealth[length=6pt]}, line width=1.4pt, draw=gray!80!black}
-]
-  \node[stage=blue] (s1) at (0, 0) {
-    \textbf{\textcolor{blue!90!black}{Stage 1: Observation}}\\[4pt]
-    \scriptsize $\bullet$ Raw input-output $D = \{(x_i, y_i, w_i)\}$\\
-    $\bullet$ Non-Gaussian noise detection\\
-    $\bullet$ Confidence weights $w_i \in [0, 1]$\\
-    $\bullet$ Domain sanity bounds
-  };
-
-  \node[stage=teal] (s2) at (4.0, 0) {
-    \textbf{\textcolor{teal!90!black}{Stage 2: Representation}}\\[4pt]
-    \scriptsize $\bullet$ Exact rational projection $\mathbb{Q}$\\
-    $\bullet$ Canonical fraction reduction\\
-    $\bullet$ Positional mantissa shifts\\
-    $\bullet$ Continued fraction bounds
-  };
-
-  \node[stage=purple] (s3) at (8.0, 0) {
-    \textbf{\textcolor{purple!90!black}{Stage 3: Synthesis Engine}}\\[4pt]
-    \scriptsize $\bullet$ Grammar enumeration ($\text{DSL}_0$)\\
-    $\bullet$ AST / DAG tree construction\\
-    $\bullet$ Commutativity pruning\\
-    $\bullet$ Domain guard enforcement\\
-    $\bullet$ Latent register allocation $Z$
-  };
-
-  \node[stage=orange] (s4) at (12.0, 0) {
-    \textbf{\textcolor{orange!90!black}{Stage 4: MDL Selection}}\\[4pt]
-    \scriptsize $\bullet$ Compositional prior $L(P)$\\
-    $\bullet$ Discrete error loss $L(D \mid P, Z, E)$\\
-    $\bullet$ Quotient grouping $\mathcal{F}(P)$\\
-    $\bullet$ Margin test $\Delta_{\text{MDL}} \ge 3.0\text{ b}$\\
-    $\bullet$ Bayes factor $B_{10} \ge 8.0$
-  };
-
-  % Connecting Arrows
-  \draw[arrow] (s1) -- (s2);
-  \draw[arrow] (s2) -- (s3);
-  \draw[arrow] (s3) -- (s4);
-
-\end{tikzpicture}
-}
-\caption{The Four-Stage Software Pipeline of the Decoupled Inverse Program Synthesis Engine.}
-\label{fig:pipeline}
-\end{figure}
-
-\section{Benchmark Design \& Functional Complexity Taxonomy}
-
-\subsection{Theoretical Rationale for the 20-Family Taxonomy}
-To evaluate inverse program synthesis without circularity, the benchmark uses four cohorts. The \textbf{protocol} defines the positive class as the Recoverable cohort (40\% of $N$): procedural targets, including noisy $d\le 2$ maps ($F_{03}$, $F_{04}$, $F_{11}$, $F_{16}$, $F_{19}$). Families whose ground-truth maps are not expressible at $d\le 2$ stay in that cohort by design: rejection counts as a false negative, not as a fabricated program. Ambiguous, trap, and white-noise families are negatives.
-
-Each instance has $n_{\mathrm{train}}=6$ rows (plus 2 held-out rows unused for the decision gate), independent cell noise at rate $\varepsilon=0.05$ on non-trap families, positional base $\beta=10$, and frozen \texttt{seed\_base}=10000. Smaller $N$ are \textbf{stratified prefixes} of the $N=5{,}000$ draw, so integer confusion counts are nested.
-
-\begin{enumerate}
-    \item \textbf{Target Recoverable Cohort (40\%):} Maps treated as procedural targets. A subset lie in $\text{DSL}_0$ at $d\le 2$: $F_{03}$/$F_{04}$ (teacher-forced linear recurrences, operationally $\texttt{ADD}$), $F_{11}$ ($y=2x_0$), $F_{19}$ (addition with Bernoulli scale drift, absorbed by the error channel), and often $F_{16}$ (threshold $x_0\cdot\mathbb{I}(x_0\ge\theta)$, frequently indistinguishable from $\texttt{COPY}$ on six rows). The remaining recoverable families are \emph{not} expressible at $d\le 2$ and contribute false negatives rather than fabricated programs: $F_{02}$ (4-input difference quotient, depth 3), $F_{05}$ (affine recurrence $2y+1$), $F_{06}$ (difference of squares, depth 3), $F_{07}$ (triangular numbers, depth $\ge 3$), $F_{08}$ (Heronian area; $\sqrt{\cdot}$ is outside $\text{DSL}_0$), $F_{12}$ ($(x_0/x_1)^2$, depth 3), $F_{13}$ ($x_0\cdot 60^{-e}$; constant 60 is not in $C_{\mathrm{init}}$), $F_{14}$ (trilinear product, depth 3).
-    \item \textbf{Ambiguous \& Latent Memory Cohort (30\%):} $F_{01}$ (harmonic mean), $F_{09}$ (accumulator), $F_{10}$ (length-3 moving average), $F_{15}$ (modular residue).
-    \item \textbf{Impossible Traps Cohort (20\%):} $F_{17}$ ($2^{x_0}\bmod 1000$) and $F_{18}$ (contradictory I/O).
-    \item \textbf{Pure White Noise Cohort (10\%):} $F_{20}$, i.i.d.\ integers on $\{100,\ldots,999\}$ (discrete, not $\mathcal{U}(0,1)$).
-\end{enumerate}
+\subsection{Five discrete error channels}
+\label{sec:error-channels}
+Cell errors are discrete jumps. We model $P_{\text{err}}$ as a mixture of five channels with positional base $\beta\in\mathbb{N}_{\ge 2}$ ($\beta=10$ in the frozen run; $\beta=60$ or $\beta=2$ are admissible). The five channels are chosen as \emph{orthogonal classes} of discrete error: a positional scale event, a positional unit event, a small integer offset, a wrong-register write, and a domain abort. They are not five fitted residual variances, and they are not evaluated on the motivating domains in Table~\ref{tab:noise-motivation}.
 
 \begin{table}[htbp]
 \centering
 \small
 \resizebox{\textwidth}{!}{
-\begin{tabular}{l p{0.32\textwidth} p{0.30\textwidth} c l}
+\begin{tabular}{@{}l p{0.34\textwidth} p{0.38\textwidth}@{}}
 \toprule
-\textbf{Family} & \textbf{Mathematical Description} & \textbf{Underlying Equation / Semantics} & \textbf{Cohort} & \textbf{Expressivity Status} \\
+\textbf{Noise channel} & \textbf{Motivation} & \textbf{Example} \\
 \midrule
-$F_{01}$ & Harmonic Mean & $y = 2 x_0 x_1 / (x_0 + x_1)$ & Ambiguous & Deep Rational DAG \\
-$F_{02}$ & Cross Ratio Function & $y = (x_0 - x_1) / (x_2 - x_3)$ & Recoverable & Multi-Input Rational \\
-$F_{03}$ & Fibonacci (teacher-forced) & $(y_{k-2}, y_{k-1})\mapsto y_k=y_{k-1}+y_{k-2}$ & Recoverable & $d=2$ (\texttt{ADD}) \\
-$F_{04}$ & Lucas (teacher-forced) & same recurrence, $(y_0,y_1)=(2,1)$ & Recoverable & $d=2$ (\texttt{ADD}) \\
-$F_{05}$ & Affine recurrence & $y_k = 2 y_{k-1}+1$ & Recoverable & $d=3$; often fit as $2x$ plus slip \\
-$F_{06}$ & Shared Quadratic Form & $y = x_0^2 - x_1^2$ & Recoverable & $d=3$ \\
-$F_{07}$ & Triangular Number DAG & $y = x_0(x_0 + 1)/2$ & Recoverable & $d\ge 3$ \\
-$F_{08}$ & Heron Area (Heronian triples) & $y = \sqrt{s(s-a)(s-b)(s-c)}$ & Recoverable & $\sqrt{\cdot}$ outside $\text{DSL}_0$ \\
-$F_{09}$ & Scratch-Pad Accumulator & $S_k = S_{k-1} + x_k$ & Ambiguous & Latent Memory \\
-$F_{10}$ & Rolling Moving Average & $y_k = \frac{1}{W}\sum_{j=0}^{W-1} x_{k-j}$ & Ambiguous & Windowed Memory \\
-$F_{11}$ & Homogeneous Linear Scaling & $y = 2 x_0$ & Recoverable & $d=2$ (\texttt{MUL}) \\
-$F_{12}$ & Geometric Similarity Ratio & $y = (x_0 / x_1)^2$ & Recoverable & $d=3$ \\
-$F_{13}$ & Positional Base-60 Scaling & $y = x_0 \cdot 60^{-e},\; e\in\{-2,\ldots,2\}$ & Recoverable & 60 $\notin C_{\mathrm{init}}$ \\
-$F_{14}$ & Volumetric Metrology & $y = x_0 \cdot x_1 \cdot x_2$ & Recoverable & $d=3$ \\
-$F_{15}$ & Modular Integer Congruence & $y = x_0 \pmod{m}$ & Ambiguous & Non-Linear Step \\
-$F_{16}$ & Piecewise Step Activation & $y = x_0 \cdot \mathbb{I}(x_0 \ge \theta)$ & Recoverable & Often $\texttt{COPY}$ on 6 rows \\
-$F_{17}$ & Chaotic Exponential Map & $y = 2^{x_0} \pmod{1000}$ & Trap & Non-Compositional \\
-$F_{18}$ & Direct Contradiction Table & $(x, y_1) \land (x, y_2), \; y_1 \ne y_2$ & Trap & Logically Inconsistent \\
-$F_{19}$ & Additive map + scale drift & $y=(x_0+x_1)\,60^{\mathrm{Ber}(0.5)}$ & Recoverable & $d=2$ ($\texttt{ADD}$ + drift) \\
-$F_{20}$ & Discrete white noise & $y\sim\mathrm{Unif}\{100,\ldots,999\}$ & White Noise & No structure \\
+Scale drift & A one-place shift in a positional notation, or an SI-prefix / radix-point error. & Record $60$ for $6$ ($\times 10$). \\
+Carry slip & A dropped or extra carry of one positional unit. & Record $16$ for $6$ ($+10$). \\
+Arithmetic slip & An off-by-$k$ arithmetic or keying error; small $k$ dominate. & Record $7$ for $6$. \\
+Register leakage & An intermediate scratch-pad value is written instead of the final output. & Record $x$ instead of $x+x$. \\
+Execution abort & The program is undefined on that row (e.g.\ division by zero). & $\llbracket P\rrbracket(x_i)=\bot$, coded at $2^{-32}$. \\
 \bottomrule
 \end{tabular}
 }
-\caption{The 20 Generator Families in the Benchmark Suite across Four Complexity Regimes.}
-\label{tab:generator_taxonomy}
+\caption{Motivation for the five discrete channels. The domains in the middle column motivate the \emph{geometry} of the errors; they are not datasets in this paper.}
+\label{tab:noise-motivation}
 \end{table}
 
+\begin{enumerate}
+    \item \textbf{Positional scale drift.} $P_{\text{drift}}(y\mid\hat{y})=\tfrac12\mathbb{I}(y=\beta\hat{y})+\tfrac12\mathbb{I}(y=\hat{y}/\beta)$.
+    \item \textbf{Positional carry slip.} $P_{\text{carry}}(y\mid\hat{y})=\tfrac12\mathbb{I}(y=\hat{y}+\beta)+\tfrac12\mathbb{I}(y=\hat{y}-\beta)$.
+    \item \textbf{Discrete arithmetic slip.} A two-sided geometric jump, $\gamma=0.5$:
+    $P_{\text{slip}}(y\mid\hat{y})=\frac{1-\gamma}{2\gamma}\,\gamma^{|y-\hat{y}|}$ for $y-\hat{y}\in\mathbb{Z}\setminus\{0\}$.
+    \item \textbf{Scratch-pad leakage.} An intermediate register is recorded instead of the final output:
+    $P_{\text{reg}}(y\mid Z_i)=\frac{1}{M-1}\sum_{m=1}^{M-1}\mathbb{I}(y=z_{i,m})$.
+    \item \textbf{Execution abort.} Likelihood $P_{\text{fail}}=2^{-32}$ whenever $\llbracket P \rrbracket(x_i)=\bot$.
+\end{enumerate}
+
+The data-generating process injects \emph{at most one} of $\{$drift, carry, slip$\}$ per cell. Register leakage and abort are scorer-side channels. Combined corruption remains future work (Section~\ref{sec:combined-noise}).
+
+\subsection{The $M_0$ test}
+\label{sec:m0}
+The accept/reject rule is a comparison between two description lengths, not a classifier trained on labels.
+
+\paragraph{What $M_0$ is.}
+$M_0$ is a structureless encoding of the $n$ target cells: a univariate Gaussian on $\{y_i\}$, with no dependence on $x$ and no program. Let $\mu$ and $\sigma^2$ be the empirical mean and variance of $\{y_i\}$ ($\sigma$ floored at $10^{-2}$). Each cell is assigned a bin probability $p_i=\max\bigl(\varphi(y_i;\mu,\sigma)\cdot 1,\,10^{-12}\bigr)$, where $\varphi$ is the Gaussian density and the bin width is $1$. Two scalar parameters each pay $\tfrac12\log_2 n + 4$ bits:
+\begin{equation}
+L(M_0,D) \;=\; \bigl(\log_2 n + 8\bigr) \;-\; \sum_{i=1}^n \log_2 p_i.
+\end{equation}
+$M_0$ answers: \emph{how many bits does it take to send the $y$-column if we refuse to posit any computation?}
+
+\paragraph{What $P^*$ is.}
+Let $P^*$ be the enumerated tree of minimum Two-Part length $\mathcal{L}(P^*,D)=L(P^*)+L(D\mid P^*,Z,E)$. This is a structured discrete-jump program, not a Gaussian residual model.
+
+\paragraph{The margin.}
+Accept $P^*$ iff
+\begin{equation}
+\label{eq:gate}
+\mathcal{L}(P^*, D) < L(M_0,D) - \Delta_{\text{MDL}}, \quad \Delta_{\text{MDL}} = 3.0\text{ bits}.
+\end{equation}
+Equivalently, the compression $\Delta\mathcal{L}=L(M_0,D)-\mathcal{L}(P^*,D)$ must exceed $3$ bits. Because description length is measured in bits, a $3$-bit margin is a working Bayes factor
+\begin{equation}
+B_{10} \;=\; 2^{\Delta\mathcal{L}} \;\ge\; 2^{3} \;=\; 8
+\end{equation}
+in favour of $P^*$ against $M_0$ \citep{kass1995bayes}. The number $8$ is a protocol constant, not a claim that Jeffreys' scale classifies $B_{10}=8$ as ``strong evidence.'' Appendix~\ref{app:sensitivity} shows that $\Delta\in\{1,3,5\}$ moves recall by about two points; $\Delta=3$ is a working threshold, not a unique optimum.
+
+The contest is therefore between a structured discrete-jump program and an unstructured Gaussian marginal on $y$, not between two models in the same exponential family.
+
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.65\textwidth]{figures/fig3_benchmark_distribution.png}
-\caption{Benchmark Cohort Distribution across Recoverable (40\%), Ambiguous (30\%), Trap (20\%), and Noise (10\%) Regimes.}
-\label{fig:benchmark}
+\resizebox{0.98\textwidth}{!}{
+\begin{tikzpicture}[
+    box/.style={rectangle, rounded corners=5pt, draw=#1!80!black, fill=#1!10, line width=1.1pt, inner sep=7pt, align=center, font=\small},
+    arrow/.style={-{Stealth[length=6pt]}, line width=1.3pt, draw=gray!70!black}
+]
+  \node[box=gray, text width=3.1cm] (d) at (0,0) {\textbf{Table $D$}\\[2pt] \scriptsize 6 rows $(x_i,y_i)$};
+  \node[box=blue, text width=3.4cm] (pstar) at (4.3,1.35) {\textbf{Best program $P^*$}\\[2pt] $\mathcal{L}(P^*)=L(P^*)+L(D\mid P^*)$\\ \scriptsize discrete-jump likelihood};
+  \node[box=orange, text width=3.4cm] (m0) at (4.3,-1.35) {\textbf{Null $M_0$}\\[2pt] $L(M_0)$ Gaussian on $y$\\ \scriptsize no program, no $x$};
+  \node[box=purple, text width=3.6cm] (delta) at (8.7,0) {\textbf{Compression}\\[2pt] $\Delta\mathcal{L}=L(M_0)-\mathcal{L}(P^*)$\\ \scriptsize $B_{10}=2^{\Delta\mathcal{L}}$};
+  \node[box=teal, text width=3.3cm] (acc) at (13.1,1.35) {\textbf{Accept $P^*$}\\[2pt] \scriptsize if $\Delta\mathcal{L}>3$ bits\\ \scriptsize i.e.\ $B_{10}\ge 8$};
+  \node[box=red, text width=3.3cm] (rej) at (13.1,-1.35) {\textbf{Reject}\\[2pt] \scriptsize prefer $M_0$\\ \scriptsize (under-determined / noise)};
+  \draw[arrow] (d) -- (pstar);
+  \draw[arrow] (d) -- (m0);
+  \draw[arrow] (pstar) -- (delta);
+  \draw[arrow] (m0) -- (delta);
+  \draw[arrow, teal!70!black] (delta) -- (acc);
+  \draw[arrow, red!70!black] (delta) -- (rej);
+\end{tikzpicture}
+}
+\caption{The $M_0$ test. $P^*$ is the minimum-length program in the enumerated pool; $M_0$ is a Gaussian encoding of the $y$-column. A $3$-bit margin is a Bayes factor of $8$ against the null. The worked example of Section~\ref{sec:worked} has $L(M_0)=39.43$ bits, $\mathcal{L}(P^*)=3.94$ bits, $\Delta\mathcal{L}=35.48$ bits, and is accepted.}
+\label{fig:mdl-gate}
 \end{figure}
 
-\subsection{Search Horizon, Combinatorial Complexity \& The Halting Problem}
-The enumerative syntax space scales combinatorially with tree depth $d$:
+The inference order is Figure~\ref{fig:intro-pipeline}: enumerate, score Two-Part length, then accept or reject against $M_0$. Enumeration at $d\le 2$ is exhaustive: there is no neural proposal and no beam pruning of the protocol pool.
+
+\subsection{Worked example: family $F_{11}$ ($y=2x$)}
+\label{sec:worked}
+The following instance is \emph{not} drawn from the frozen $N=5{,}000$ seed. It is a didactic table on which every bit can be recomputed by hand with the formulae of Sections~\ref{sec:costs}--\ref{sec:m0}. The scorer is the frozen implementation (\texttt{IndependentErrorModel}, $\varepsilon=0.05$; \texttt{NullModelM0}).
+
+\paragraph{Input table.}
+Six rows, one input, no injected noise:
+
+\begin{center}
+\small
+\begin{tabular}{c c c c c c c}
+\toprule
+Row $i$ & 1 & 2 & 3 & 4 & 5 & 6 \\
+\midrule
+$x_0$ & 3 & 5 & 7 & 8 & 11 & 13 \\
+$y$   & 6 & 10 & 14 & 16 & 22 & 26 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Enumerated winner.}
+The minimum-length tree is $P^*=\texttt{ADD}(x_0,x_0)$, which computes $y=x_0+x_0=2x_0$. An equivalent map $\texttt{MUL}(\texttt{CONST}(2),x_0)$ exists in the pool but is strictly more expensive.
+
+\begin{center}
+\small
+\begin{tabular}{l l r r}
+\toprule
+Tree & Map on the six rows & $L(P)$ & $L(D\mid P)$ \\
+\midrule
+$\texttt{ADD}(x_0,x_0)$ & $(6,10,14,16,22,26)$ & $1.5+1+1=3.500$ & $0.444$ \\
+$\texttt{MUL}(2,x_0)$ & same & $2+(2+\log_2 3)+1=6.585$ & $0.444$ \\
+$\texttt{MUL}(x_0,2)$ & same & $6.585$ & $0.444$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{center}
+\begin{tikzpicture}[
+  node/.style={circle, draw=blue!70!black, fill=blue!8, inner sep=3pt, font=\small\ttfamily},
+  leaf/.style={rectangle, rounded corners=2pt, draw=gray!70!black, fill=gray!8, inner sep=3pt, font=\small\ttfamily}
+]
+  \node[node] (add) at (0,0) {ADD};
+  \node[leaf] (x1) at (-1.3,-1.2) {x0};
+  \node[leaf] (x2) at (1.3,-1.2) {x0};
+  \draw[-{Stealth}] (x1) -- (add);
+  \draw[-{Stealth}] (x2) -- (add);
+  \node[font=\small] at (2.6,0) {$L(P)=3.5$ bits};
+\end{tikzpicture}
+\end{center}
+
+The residual cost for a perfect fit is the code-length of six independent ``no error'' events:
 \begin{equation}
-|\text{AST}(d)| \approx \mathcal{O}\left( |\text{Primitives}| \cdot |\text{AST}(d-1)|^2 \right)
+L(D\mid P^*) \;=\; -6\log_2(1-\varepsilon) \;=\; -6\log_2(0.95) \;=\; 0.444\text{ bits}.
 \end{equation}
-For a multi-variable problem domain ($K \ge 2$), depth $d=1$ contains terminal variables and constants; depth $d=2$ spans $\sim 30$ atomic binary compositions; depth $d=3$ explodes to $\sim 2{,}500$ trees; and depth $d=4$ exceeds $10^7$ candidate programs.
+Hence $\mathcal{L}(P^*,D)=3.500+0.444=3.944$ bits. MDL prefers $\texttt{ADD}(x_0,x_0)$ over $\texttt{MUL}(2,x_0)$ because the frozen cost of $\texttt{CONST}(2)$ is $2+\log_2 3\approx 3.585$ bits. Expressivity of $y=2x$ at $d=2$ is not the same as the MDL-preferred syntax.
 
-In this work, we deliberately restrict the search horizon of exhaustive bottom-up enumeration to depth $d \le 2$ with algebraic commutativity and domain guard pruning. This design choice is grounded in two fundamental theoretical principles:
+\paragraph{Null $M_0$.}
+On $y=(6,10,14,16,22,26)$ the implementation returns $\mu=15.667$, $\sigma=6.774$, parameter cost $\log_2 6+8=10.585$ bits, and data cost $28.843$ bits, so $L(M_0,D)=39.428$ bits.
 
-\begin{enumerate}
-    \item \textbf{Preservation of decidability at bounded depth:} Unrestricted Turing-complete control flow makes equivalence and termination undecidable. The frozen search uses acyclic arithmetic expressions of depth $d\le 2$, which always halt. That is an operational restriction, not a solution of the halting problem.
-    \item \textbf{Conservative rejection outside the search horizon:} Ground-truth maps of depth $d\ge 3$ (Heron, difference of squares, 4-input quotient, trilinear product) are not in the $d\le 2$ enumerator. The synthesizer does not substitute a wrong shallow formula for those targets: it fails the $M_0$ test and rejects. That is a search-budget effect. It is \emph{not} a Kraft theorem. White-noise FPR is $0/500$ on $N=5{,}000$; remaining aggregate FPR is $26/3{,}000$ ($F_{15}$, $F_{17}$, $F_{01}$; Section~\ref{sec:family-anatomy}).
-\end{enumerate}
+\paragraph{Decision.}
+\begin{equation}
+\Delta\mathcal{L} \;=\; 39.428 - 3.944 \;=\; 35.484\text{ bits} \;\gg\; 3, \qquad B_{10}=2^{35.48}\gg 8.
+\end{equation}
+The gate accepts. Exact matching also accepts, because every cell equals $\llbracket P^*\rrbracket(x_i)$.
 
-\section{Results \& Metrological Analysis}
+\paragraph{One discrete jump.}
+Replace the first output $6$ by $60$ (a base-$10$ scale drift of a correct $2\times 3=6$). Exact matching now fails. The same tree $\texttt{ADD}(x_0,x_0)$ remains $P^*$. Five cells still pay $-\log_2(0.95)$ each ($0.370$ bits). The drifted cell is scored under the scale-drift channel: mixture weight $\pi_{\mathrm{drift}}\cdot\tfrac12=0.125$, so
+\begin{equation}
+-\log_2\bigl(\varepsilon\cdot 0.125\bigr) \;=\; -\log_2(0.00625) \;=\; 7.322\text{ bits},
+\end{equation}
+and $L(D\mid P^*)=7.692$ bits. Then $\mathcal{L}(P^*)=11.192$ bits, $L(M_0)=47.207$ bits, $\Delta\mathcal{L}=36.02>3$, and the gate still accepts. This is the mechanism behind $F_{19}$ (addition with scale drift) in the benchmark: exact matching recovers $2/153$ of those tables; Two-Part MDL recovers $153/153$.
 
-\subsection{From Information-Theoretic Bits to Empirical Classification Metrology}
-To understand how the theoretical optimization objective connects to the empirical benchmark results, it is essential to trace the exact conceptual bridge between \textbf{information-theoretic bits} (the internal currency of hypothesis scoring and Bayesian inference) and \textbf{empirical classification percentages} (the macroscopic evaluation of the algorithm across the $N=5{,}000$ problem cohort):
+\section{Benchmark}
+\label{sec:benchmark}
 
-\begin{enumerate}
-    \item \textbf{Bit-Level Model Evaluation:} For every individual problem instance $D$, candidate programs $P$ are scored by their Two-Part description length $\mathcal{L}(P, D) = L(P) + L(D \mid P, Z, E)$ measured strictly in \textbf{bits}.
-    \item \textbf{Binary Decision Gate:} The optimal candidate $P^*$ is compared against the null model $M_0$. If the description length compression margin $\Delta\mathcal{L} = \mathcal{L}(M_0, D) - \mathcal{L}(P^*, D)$ exceeds $\Delta_{\text{MDL}} = 3.0\text{ bits}$ (Bayes Factor $B_{10} \ge 8.0$), the system accepts $P^*$ as a genuine discovery ($\hat{Y} = 1$). Otherwise, it conservatively rejects $P^*$ as under-determined or noise ($\hat{Y} = 0$).
-    \item \textbf{Discrete Outcome Partitioning:} Evaluating this decision rule across all $N=5{,}000$ instances generates four discrete contingency counts. Positive class = Recoverable cohort (2{,}000 instances), not ``expressible at $d\le 2$'':
-    \begin{itemize}
-        \item \textbf{True Positives ($\text{TP} = 913$):} Recoverable-cohort instances with $\Delta\mathcal{L} > 3.0\text{ bits}$.
-        \item \textbf{False Positives ($\text{FP} = 26$):} Non-recoverable instances accepted by the same gate. Of these, $18$ are $F_{15}$, $7$ are $F_{17}$, and $1$ is $F_{01}$.
-        \item \textbf{True Negatives ($\text{TN} = 2{,}974$):} Non-recoverable instances rejected, including all $500$ white-noise tables and all $500$ contradictory tables.
-        \item \textbf{False Negatives ($\text{FN} = 1{,}087$):} Recoverable-cohort instances rejected, almost all of them $d\ge 3$ or requiring constants outside $C_{\mathrm{init}}$, plus $43/153$ of $F_{16}$.
-    \end{itemize}
-    \item \textbf{Macroscopic Benchmark Percentages:}
-    $$\text{Precision (PPV)} = \frac{913}{913 + 26} = 97.23\%$$
-    $$\text{Recall (TPR)} = \frac{913}{913 + 1087} = 45.65\%$$
-    $$\text{False Positive Rate (FPR)} = \frac{26}{2974 + 26} = 0.87\%$$
-\end{enumerate}
+\subsection{What an instance is}
+The evaluation unit is a \emph{table}, not a row.
 
-Aggregate precision is therefore the rate at which accepted programs fall in the \emph{declared} recoverable cohort. Conditional on families that are addition or $y=2x$ at $d\le 2$ ($F_{03}$, $F_{04}$, $F_{11}$, $F_{19}$), recovery is $615/615$ even with discrete cell noise (exact matching recovers only $2/153$ of $F_{19}$, because scale drift breaks equality).
+\begin{itemize}
+    \item \textbf{Instance.} One problem is a table of $n_{\mathrm{train}}=6$ training rows (plus two held-out rows that the frozen gate does not use). Independent cell noise at rate $\varepsilon=0.05$ is injected on non-trap families, with positional base $\beta=10$ and frozen \texttt{seed\_base}=10000.
+    \item \textbf{Sample size $N$.} $N$ is the number of independent tables. Smaller $N$ are stratified prefixes of one $N=5{,}000$ draw, so integer confusion counts are nested. $N$ is not a PAC sample size in rows: each MDL decision uses six cells (Section~\ref{sec:n6-power}).
+    \item \textbf{Cohorts.} Four strata with mix $40/30/20/10$: Recoverable (positive class), Ambiguous/latent memory, Impossible traps, and white noise.
+    \item \textbf{Labels.} True-positive and true-negative labels are known by construction from the generator family. The positive class is the Recoverable cohort ($2{,}000$ of $5{,}000$ tables), not ``expressible at $d\le 2$.'' Families whose ground-truth maps need depth $d\ge 3$ or constants outside $C_{\mathrm{init}}$ remain Recoverable: rejection is a false negative, not a fabricated program.
+\end{itemize}
 
-\subsection{Official Metrology on Primary ($N=500$) and Scaled ($N=5{,}000$) Cohorts}
-Table \ref{tab:results} reports Wilson 95\% intervals from the integer counts above. The $N=500$ block is the stratified prefix of the same $N=5{,}000$ draw (nested, not an independent interpolation).
+\subsection{Benchmark design principles}
+\label{sec:why-twenty}
+The 20 families are a covering of seven methodological axes, not an arbitrary list of $\text{DSL}_0$ expressions. Figure~\ref{fig:axes} is the design map; Table~\ref{tab:axes} is the family-level checklist. Each axis stresses a distinct failure mode of inverse synthesis from short, noisy tables:
+
+\begin{itemize}
+    \item \textbf{Linear arithmetic} --- maps the $d\le 2$ gate is meant to recover under discrete jumps.
+    \item \textbf{Polynomial} --- shared squares and products that need depth $3$.
+    \item \textbf{Rational} --- quotients and harmonic means, often deeper than $d=2$.
+    \item \textbf{Recurrence} --- teacher-forced addition versus maps that look recurrent but are not fully observed.
+    \item \textbf{Memory} --- hidden accumulators and windows that no stateless $\text{DSL}_0$ tree can name.
+    \item \textbf{Ambiguity} --- maps that several short programs fit on six rows.
+    \item \textbf{Contradiction / noise} --- logically inconsistent I/O and unstructured integers that a conservative gate must reject.
+\end{itemize}
+
+Twenty is the size of that covering once each axis has both a positive probe (Recoverable) and, where the axis is a negative control, an Ambiguous, trap, or noise family. It is not a sample size and not a claim that twenty is a natural constant of the problem.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\textwidth}{!}{
+\begin{tikzpicture}[
+  ax/.style={font=\small\bfseries, anchor=south},
+  chip/.style={rectangle, rounded corners=2pt, draw=#1!70!black, fill=#1!12, inner sep=2pt, font=\scriptsize\ttfamily}
+]
+  \def\colw{2.15}
+  % headers
+  \node[ax, text=blue!70!black] at (0*\colw, 0.35) {Linear};
+  \node[ax, text=teal!70!black] at (1*\colw, 0.35) {Polynomial};
+  \node[ax, text=purple!70!black] at (2*\colw, 0.35) {Rational};
+  \node[ax, text=orange!70!black] at (3*\colw, 0.35) {Recurrence};
+  \node[ax, text=orange!50!black] at (4*\colw, 0.35) {Memory};
+  \node[ax, text=gray!70!black] at (5*\colw, 0.35) {Ambiguity};
+  \node[ax, text=red!70!black] at (6*\colw, 0.35) {Contr.\ / noise};
+  % columns (top to bottom, y decreasing)
+  \foreach \f/\y in {F03/0, F04/-0.45, F05/-0.90, F11/-1.35, F16/-1.80, F19/-2.25, F02/-2.70, F13/-3.15, F14/-3.60} {
+    \node[chip=blue] at (0*\colw, \y) {\f};
+  }
+  \foreach \f/\y in {F06/0, F07/-0.45, F08/-0.90, F12/-1.35} {
+    \node[chip=teal] at (1*\colw, \y) {\f};
+  }
+  \foreach \f/\y in {F01/0, F02/-0.45, F12/-0.90} {
+    \node[chip=purple] at (2*\colw, \y) {\f};
+  }
+  \foreach \f/\y in {F03/0, F04/-0.45, F05/-0.90, F09/-1.35} {
+    \node[chip=orange] at (3*\colw, \y) {\f};
+  }
+  \foreach \f/\y in {F09/0, F10/-0.45} {
+    \node[chip=orange] at (4*\colw, \y) {\f};
+  }
+  \foreach \f/\y in {F01/0, F09/-0.45, F10/-0.90, F15/-1.35, F16/-1.80, F13/-2.25} {
+    \node[chip=gray] at (5*\colw, \y) {\f};
+  }
+  \foreach \f/\y in {F17/0, F18/-0.45, F19/-0.90, F20/-1.35} {
+    \node[chip=red] at (6*\colw, \y) {\f};
+  }
+  \node[font=\scriptsize, text=gray!60!black, anchor=west] at (-1.1, -4.15) {A family may sit on several axes. Placement is a property of the generator, not of the synthesizer. $F_{14}$ is a trilinear product (shown under linear as a multiplicative map).};
+\end{tikzpicture}
+}
+\caption{Seven design axes of the 20-family benchmark. The map is a methodological covering: linear arithmetic, polynomial maps, rational quotients, recurrences, latent memory, ambiguity on short support, and contradiction or unstructured noise. It is not a uniform sample from $\text{DSL}_0$.}
+\label{fig:axes}
+\end{figure}
 
 \begin{table}[htbp]
 \centering
 \small
 \resizebox{\textwidth}{!}{
-\begin{tabular}{p{0.28\textwidth} c c c c}
+\begin{tabular}{l l ccccccc l}
 \toprule
-\textbf{Metric} & \textbf{Primary ($N=500$)} & \textbf{95\% CI} & \textbf{Scaled ($N=5{,}000$)} & \textbf{95\% CI} \\
+\textbf{ID} & \textbf{Map} & \textbf{Lin.} & \textbf{Quad.} & \textbf{Rec.} & \textbf{Mem.} & \textbf{Amb.} & \textbf{Contr.} & \textbf{Noise} & \textbf{Cohort} \\
 \midrule
-\textbf{Precision (PPV)} & \textbf{94.7\%} & [88.3\%, 97.7\%] & \textbf{97.2\%} & [96.0\%, 98.1\%] \\
-\textbf{Recall (TPR)} & \textbf{45.0\%} & [38.3\%, 51.9\%] & \textbf{45.7\%} & [43.5\%, 47.8\%] \\
-\textbf{False Positive Rate (FPR)} & \textbf{1.67\%} & [0.71\%, 3.84\%] & \textbf{0.87\%} & [0.59\%, 1.27\%] \\
-\textbf{Accuracy} & \textbf{77.0\%} & --- & \textbf{77.7\%} & --- \\
-\textbf{F1 Score} & \textbf{0.610} & --- & \textbf{0.621} & --- \\
-\textbf{Global AUROC} & \textbf{0.711} & --- & \textbf{0.710} & --- \\
-\textbf{Expressible $d\le 2$ recall} & \textbf{$62/62$} & --- & \textbf{$615/615$} & --- \\
+$F_{01}$ & harmonic mean & & $\bullet$ & & & $\bullet$ & & & Ambiguous \\
+$F_{02}$ & $(x_0-x_1)/(x_2-x_3)$ & $\bullet$ & & & & & & & Recoverable \\
+$F_{03}$ & teacher-forced $+$ & $\bullet$ & & $\bullet$ & & & & & Recoverable \\
+$F_{04}$ & Lucas, same $+$ & $\bullet$ & & $\bullet$ & & & & & Recoverable \\
+$F_{05}$ & $y\mapsto 2y+1$ & $\bullet$ & & $\bullet$ & & & & & Recoverable \\
+$F_{06}$ & $x_0^2-x_1^2$ & & $\bullet$ & & & & & & Recoverable \\
+$F_{07}$ & $x_0(x_0+1)/2$ & & $\bullet$ & & & & & & Recoverable \\
+$F_{08}$ & Heronian area & & $\bullet$ & & & & & & Recoverable \\
+$F_{09}$ & accumulator $S_k$ & $\bullet$ & & $\bullet$ & $\bullet$ & $\bullet$ & & & Ambiguous \\
+$F_{10}$ & length-3 moving average & $\bullet$ & & & $\bullet$ & $\bullet$ & & & Ambiguous \\
+$F_{11}$ & $y=2x_0$ & $\bullet$ & & & & & & & Recoverable \\
+$F_{12}$ & $(x_0/x_1)^2$ & & $\bullet$ & & & & & & Recoverable \\
+$F_{13}$ & $x_0\cdot 60^{-e}$ & $\bullet$ & & & & $\bullet$ & & & Recoverable \\
+$F_{14}$ & $x_0 x_1 x_2$ & & & & & & & & Recoverable \\
+$F_{15}$ & $x_0 \bmod m$ & & & & & $\bullet$ & & & Ambiguous \\
+$F_{16}$ & $x_0\cdot\mathbb{I}(x_0\ge\theta)$ & $\bullet$ & & & & $\bullet$ & & & Recoverable \\
+$F_{17}$ & $2^{x_0}\bmod 1000$ & & & & & & $\bullet$ & $\bullet$ & Trap \\
+$F_{18}$ & contradictory I/O & & & & & & $\bullet$ & & Trap \\
+$F_{19}$ & $(x_0+x_1)\,60^{\mathrm{Ber}(0.5)}$ & $\bullet$ & & & & & & $\bullet$ & Recoverable \\
+$F_{20}$ & Unif$\{100,\ldots,999\}$ & & & & & & & $\bullet$ & White noise \\
 \bottomrule
 \end{tabular}
 }
-\caption{Frozen protocol metrology. Expressible $d\le 2$ recall is $F_{03}+F_{04}+F_{11}+F_{19}$ only ($F_{16}$ is partial). AUROC uses $\Delta\mathcal{L}$ as the score.}
+\caption{Design axes for the 20 families (checklist). The Quad.\ column is the polynomial axis of Figure~\ref{fig:axes}; that figure also shows rational quotients as a seventh visual axis and merges contradiction with unstructured noise. Placement is a property of the \emph{generator}. $F_{16}$ is Recoverable because a threshold is often indistinguishable from \texttt{COPY} on six rows; $F_{19}$ is Recoverable because scale drift is a named error channel. Equations: Table~\ref{tab:gen_equations}.}
+\label{tab:axes}
+\end{table}
+
+Generators are implemented as monolithic Python routines (loops, accumulators, modular residues), not as concatenations of $\text{DSL}_0$ nodes, so a family can be Recoverable without being a trivial copy of the enumerator (Section~\ref{sec:construct}).
+
+\subsection{Search horizon and combinatorial cost}
+\label{sec:combinatorics}
+The enumerative syntax space grows with tree depth $d$. Canonical strings are structurally unique; commutativity is not quotiented. For $K=2$ inputs the pool is $72$ trees at $d=2$, $20{,}812$ at $d=3$, and exactly $1{,}731{,}597{,}380$ at $d=4$ (Table~\ref{tab:pool-size}). The frozen protocol enumerates to $d\le 2$; $d=3$ is a horizon check; $d=4$ is counted, not run.
+
+At a fixed depth, canonical-string identity is a uniqueness filter: the constructor does not emit duplicate strings, so it does not reduce $72$ to a smaller evaluated set. The operative reduction is the \emph{depth cap} (Figure~\ref{fig:search-pool}): every one of the $72$ protocol trees is scored on every table. That is exhaustive enumeration, not heuristic pruning. Unrestricted Turing-complete control flow would make equivalence undecidable; bounded acyclic arithmetic always halts. That is an operational restriction, not a solution of the halting problem.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.98\textwidth]{figures/fig_search_pool.png}
+\caption{Left: canonical pool size $|\mathcal{S}_{d,K}|$ on a log scale. The protocol evaluates $d\le 2$ exhaustively ($72$ trees at $K=2$). Right: the depth cap as a search reduction, from $1.73\times 10^{9}$ canonical trees at $d=4$ (counted, not stored) to $72$ evaluated trees. Canonical-string identity does not further shrink the $d=2$ pool.}
+\label{fig:search-pool}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{c r r r}
+\toprule
+$d_{\max}$ & $\lvert\mathcal{S}_{d,2}\rvert$ & $\lvert\mathcal{S}_{d,4}\rvert$ & $\kappa(d,2)$ \\
+\midrule
+$1$ & $4$ & $6$ & $1.21$ \\
+$2$ (protocol) & $72$ & $156$ & $3.72$ \\
+$3$ (horizon check) & $20{,}812$ & $97{,}506$ & $19.51$ \\
+$4$ (count only) & $1.73\times 10^{9}$ & --- & --- \\
+\bottomrule
+\end{tabular}
+\caption{Enumerated tree-pool sizes and Kraft sums $\kappa(d,K)=\sum 2^{-L(T)}$. The $d=4$, $K=2$ figure is the closed combinatorial count. $K=4$ at $d=4$ is not counted.}
+\label{tab:pool-size}
+\end{table}
+
+\begin{center}
+\fcolorbox{black!70}{gray!8}{%
+\begin{minipage}{0.92\textwidth}
+\vspace{0.35em}
+\noindent\textbf{Why not $d=4$?}\\[0.35em]
+$d=4$ is not impossible: bounded acyclic arithmetic of depth $4$ always halts, and $\lvert\mathcal{S}_{4,2}\rvert=1.73\times 10^{9}$ is a finite count.
+$d=4$ is outside the budget of \emph{exhaustive} enumeration in the frozen protocol. Replacing exhaustiveness by a heuristic would be a different method. Remaining $d=3$ false negatives need new primitives, not one extra layer (Section~\ref{sec:depth3}).
+\vspace{0.25em}
+\end{minipage}}
+\end{center}
+
+\section{Results}
+\label{sec:results}
+
+All headline numbers in this section are the frozen $N=5{,}000$ draw at $d\le 2$, $\varepsilon=0.05$, $\Delta_{\mathrm{MDL}}=3$ bits. Nested prefixes, including $N=500$, appear only in Section~\ref{sec:convergence}. Section~\ref{sec:sanity} is an eight-map coherence check on public elementary functions; it is \emph{not} part of that draw.
+
+\subsection{Canonical sanity check}
+\label{sec:sanity}
+The 20-family study is synthetic by construction. To show that the same frozen gate recovers maps that were \emph{not} designed for this paper, we score eight public elementary functions on clean six-row tables ($\text{DSL}_0$, $C_{\mathrm{init}}=\{1,2\}$, $\Delta_{\mathrm{MDL}}=3$ bits, scorer $\varepsilon=0.05$). No cell noise is injected. Depth is the smallest $d\in\{2,3\}$ at which the gate accepts; $d=3$ is the horizon check of Section~\ref{sec:depth3}, not a second protocol. Script: \texttt{scripts/canonical\_sanity\_check.py}.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}l l c c r@{}}
+\toprule
+\textbf{Family} & \textbf{Equation} & \textbf{Recovered} & \textbf{Depth} & \textbf{Cost $L(P^*)$} \\
+\midrule
+Linear & $y=2x$ & yes & $2$ & $3.5$ \\
+Affine & $y=3x+1$ & yes & $3$ & $10.5$ \\
+Affine & $y=x+2$ & yes & $2$ & $6.085$ \\
+Quadratic & $y=x^2+2x$ & yes & $3$ & $9.0$ \\
+Product & $y=xy$ & yes & $2$ & $4.0$ \\
+Fraction & $y=(x+1)/(x-1)$ & yes & $3$ & $13.5$ \\
+Copy & $y=x$ & yes & $2$ & $1.0$ \\
+Difference & $y=x-y$ & yes & $2$ & $3.5$ \\
+\bottomrule
+\end{tabular}
+\caption{Canonical sanity check. Eight public maps, independent of the 20-family generator. Recovered $=$ the $M_0$ gate accepts. Depth is the smallest enumerated $d$ that accepts; cost is the frozen $L(P^*)$ in bits. Not a PySR comparison and not part of the $N=5{,}000$ benchmark.}
+\label{tab:sanity}
+\end{table}
+
+Maps in the $d\le 2$ pool ($2x$, $x+2$, $xy$, $x$, $x-y$) are accepted at protocol depth. The three maps that need one extra composition of $\{1,2\}$ are rejected at $d=2$ and accepted at $d=3$---the same ceiling as the headline recall, not a failure of the length test.
+
+\subsection{Main result}
+\label{sec:main-results}
+For every table the enumerator returns $P^*$ and the bit-margin $\Delta\mathcal{L}$ against $M_0$. The gate of Equation~\eqref{eq:gate} then yields a binary decision. On $N=5{,}000$ tables the four cells are:
+
+\begin{itemize}
+    \item $\mathrm{TP}=913$: Recoverable tables with $\Delta\mathcal{L}>3$ bits.
+    \item $\mathrm{FP}=26$: non-Recoverable tables accepted ($18$ from $F_{15}$, $7$ from $F_{17}$, $1$ from $F_{01}$).
+    \item $\mathrm{TN}=2{,}974$: non-Recoverable tables rejected, including all $500$ white-noise tables and all $500$ contradictory tables.
+    \item $\mathrm{FN}=1{,}087$: Recoverable tables rejected, almost all $d\ge 3$ or requiring constants outside $C_{\mathrm{init}}$, plus $43/153$ of $F_{16}$.
+\end{itemize}
+
+\begin{equation}
+\mathrm{PPV}=\frac{913}{939}=97.23\%,\qquad
+\mathrm{TPR}=\frac{913}{2000}=45.65\%,\qquad
+\mathrm{FPR}=\frac{26}{3000}=0.87\%.
+\end{equation}
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{l c c}
+\toprule
+\textbf{Metric} & \textbf{$N=5{,}000$} & \textbf{Wilson 95\% CI} \\
+\midrule
+Precision (PPV) & $97.2\%$ & $[96.0\%,\;98.1\%]$ \\
+Recall (TPR) & $45.7\%$ & $[43.5\%,\;47.8\%]$ \\
+False-positive rate & $0.87\%$ & $[0.59\%,\;1.27\%]$ \\
+Accuracy & $77.7\%$ & --- \\
+F1 & $0.621$ & --- \\
+AUROC ($\Delta\mathcal{L}$ score) & $0.710$ & --- \\
+Expressible $d\le 2$ recall & $615/615$ & --- \\
+White-noise FPR & $0/500$ & --- \\
+\bottomrule
+\end{tabular}
+\caption{Headline operating characteristics on the frozen $N=5{,}000$ cohort. Expressible $d\le 2$ recall is $F_{03}+F_{04}+F_{11}+F_{19}$ only ($F_{16}$ is partial). Source: \texttt{results/paper\_a/study\_summary.json}.}
 \label{tab:results}
 \end{table}
 
-\subsection{Comparative Baseline Evaluation}
-All three methods share the same $d\le 2$ $\text{DSL}_0$ enumeration on each table.
+Conditional on families that are addition or $y=2x$ at $d\le 2$ ($F_{03}$, $F_{04}$, $F_{11}$, $F_{19}$), recovery is $615/615$ even with discrete cell noise.
 
-\begin{enumerate}
-    \item \textbf{Baseline 1: Unregularized $L_1$ acceptance.} Rank programs by $\sum_i |y_i-\llbracket P\rrbracket(x_i)|$. Accept the best program if its $L_1$ is strictly below that of predicting the empirical mean of $y$. No $M_0$ bit-margin and no complexity penalty.
-    \item \textbf{Baseline 2: Exact enumerative matching.} Accept iff some enumerated program equals every training output. No error channel: a single discrete slip yields rejection.
-    \item \textbf{Proposed Two-Part MDL:} Discrete error likelihood plus compositional $L(P)$, accepted iff $\Delta\mathcal{L}>3.0\text{ bits}$ vs $M_0$.
-\end{enumerate}
-
-\begin{table}[htbp]
-\centering
-\small
-\resizebox{\textwidth}{!}{
-\begin{tabular}{p{0.40\textwidth} c c c p{0.28\textwidth}}
-\toprule
-\textbf{Synthesis Architecture} & \textbf{Precision} & \textbf{Recall} & \textbf{FPR} & \textbf{Primary Failure Characteristic} \\
-\midrule
-\textbf{1. Unregularized $L_1$} & 50.6\% & 77.6\% & 50.5\% & Accepts shallow accidental fits on traps \\
-\textbf{2. Exact matching (no noise model)} & 98.6\% & 18.2\% & 0.17\% & A single cell slip rejects a true $d\le 2$ program \\
-\textbf{3. Two-Part MDL ($\Delta=3$ bits)} & \textbf{97.2\%} & \textbf{45.7\%} & \textbf{0.87\%} & Recovers noisy $d\le 2$ maps; residual FPR in $F_{15},F_{17}$ \\
-\bottomrule
-\end{tabular}
-}
-\caption{Baselines vs MDL on the frozen $N=5{,}000$ cohort, identical enumerative budget.}
-\label{tab:baselines}
-\end{table}
-
-As summarized in Table \ref{tab:baselines}:
-\begin{itemize}
-    \item \textbf{Baseline 1:} High recall ($77.6\%$) with precision $50.6\%$ and $\text{FPR}=50.5\%$: any shallow program that beats the mean is accepted, including chaotic and contradictory tables.
-    \item \textbf{Baseline 2:} Precision $98.6\%$ but recall $18.2\%$, because $\varepsilon=0.05$ cell noise (and $F_{19}$ scale drift) break exact equality on otherwise recoverable $d\le 2$ instances (e.g.\ $F_{03}$ exact $111/154$ vs MDL $154/154$; $F_{19}$ exact $2/153$ vs MDL $153/153$).
-    \item \textbf{Two-Part MDL:} Precision matches exact matching while recovering noisy $d\le 2$ maps; white noise is rejected.
-\end{itemize}
+Figures~\ref{fig:roc}--\ref{fig:cm} display the same $N=5{,}000$ decisions as a ranking problem with score $\Delta\mathcal{L}$. The $3$-bit operating point sits at FPR $0.87\%$ and recall $45.7\%$. AUROC $0.710$ is only moderately above chance because many Recoverable families are \emph{not} expressible at $d\le 2$: their $\Delta\mathcal{L}$ values overlap the negative class, so ranking among rejected Recoverable tables versus true negatives is only weakly informative. The scientifically relevant quantity is the conservative operating point (high precision, low FPR), not the area under the curve. The confusion matrix (Figure~\ref{fig:cm}) is the four-cell partition above.
 
 \begin{figure}[htbp]
 \centering
 \begin{minipage}{0.48\textwidth}
 \includegraphics[width=\textwidth]{figures/fig4_roc_curve.png}
-\caption{ROC on the $N=500$ prefix (score $=\Delta\mathcal{L}$).}
+\caption{ROC of $\Delta\mathcal{L}$ on $N=5{,}000$. Red: $3$-bit operating point.}
 \label{fig:roc}
 \end{minipage}
 \hfill
 \begin{minipage}{0.48\textwidth}
 \includegraphics[width=\textwidth]{figures/fig5_pr_curve.png}
-\caption{Precision-recall on the $N=500$ prefix.}
+\caption{Precision--recall of $\Delta\mathcal{L}$ on $N=5{,}000$. Red: $3$-bit operating point.}
 \label{fig:pr}
 \end{minipage}
 \end{figure}
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.55\textwidth]{figures/fig6_confusion_matrix.png}
-\caption{Confusion matrix on the $N=500$ prefix (TP$=90$, FN$=110$, FP$=5$, TN$=295$).}
+\includegraphics[width=0.48\textwidth]{figures/fig6_confusion_matrix.png}
+\caption{Confusion matrix on the frozen $N=5{,}000$ cohort (TP $=913$, FN $=1{,}087$, FP $=26$, TN $=2{,}974$). Positive class $=$ Recoverable.}
 \label{fig:cm}
 \end{figure}
 
-\subsection{Family anatomy of errors}
+\subsection{Baseline comparison}
+\label{sec:baselines}
+All three methods share the same $d\le 2$ $\text{DSL}_0$ enumeration on each table.
+
+\begin{enumerate}
+    \item \textbf{Unregularized $L_1$.} Rank programs by $\sum_i |y_i-\llbracket P\rrbracket(x_i)|$. Accept the best program if its $L_1$ is strictly below that of predicting the empirical mean of $y$. No $M_0$ bit-margin and no complexity penalty.
+    \item \textbf{Exact enumerative matching.} Accept iff some enumerated program equals every training output. No error channel: a single discrete slip yields rejection.
+    \item \textbf{Two-Part MDL.} Discrete error likelihood plus frozen $L(P)$, accepted iff $\Delta\mathcal{L}>3$ bits vs $M_0$.
+\end{enumerate}
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{l r r r r r r r}
+\toprule
+\textbf{Method} & \textbf{TP} & \textbf{FP} & \textbf{TN} & \textbf{FN} & \textbf{PPV} & \textbf{Recall} & \textbf{FPR} \\
+\midrule
+Unregularized $L_1$ & $1553$ & $1514$ & $1486$ & $447$ & $50.6\%$ & $77.6\%$ & $50.5\%$ \\
+Exact matching & $364$ & $5$ & $2995$ & $1636$ & $98.6\%$ & $18.2\%$ & $0.17\%$ \\
+Two-Part MDL ($\Delta=3$\,b) & $913$ & $26$ & $2974$ & $1087$ & $97.2\%$ & $45.7\%$ & $0.87\%$ \\
+\bottomrule
+\end{tabular}
+\caption{Baselines vs MDL on the frozen $N=5{,}000$ cohort, identical $d\le 2$ enumerative budget. Positive class $=$ Recoverable ($2{,}000$ tables).}
+\label{tab:baselines}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.72\textwidth]{figures/fig_baselines.png}
+\caption{Precision and recall of the three methods on $N=5{,}000$. $L_1$ buys recall with a $50.5\%$ FPR. Exact matching is precise but blind to discrete slips. MDL keeps precision near exact matching while recovering noisy $d\le 2$ maps.}
+\label{fig:baselines}
+\end{figure}
+
+Unregularized $L_1$ accepts any shallow program that beats the mean, including chaotic and contradictory tables (FPR $1514/3000$). Exact matching attains precision $364/369=98.6\%$ but recall $364/2000=18.2\%$, because $\varepsilon=0.05$ cell noise (and $F_{19}$ scale drift) break equality: $F_{03}$ exact $111/154$ versus MDL $154/154$; $F_{19}$ exact $2/153$ versus MDL $153/153$. Two-Part MDL matches exact-matching precision while recovering those noisy $d\le 2$ maps, and rejects white noise ($0/500$).
+
+\subsection{Anatomy of errors}
 \label{sec:family-anatomy}
-On $N=5{,}000$, MDL acceptance by family is:
+Figure~\ref{fig:family} and the counts below are the $N=5{,}000$, $d\le 2$ family partition.
+
 \begin{itemize}
     \item Recovered at rate $1$: $F_{03}$ ($154/154$), $F_{04}$ ($154/154$), $F_{11}$ ($154/154$), $F_{19}$ ($153/153$).
     \item Mostly recovered as a noisy scaling: $F_{05}$ ($134/154$), consistent with encoding $+1$ as an arithmetic slip on $y=2x$.
     \item Partial: $F_{16}$ ($110/153$), those tables where the threshold is invisible on the six-row support; $F_{13}$ ($52/154$), those exponents encodable without the literal $60$.
     \item Not recovered ($0$ or $1$ accept): $F_{02}$, $F_{06}$, $F_{07}$, $F_{08}$, $F_{12}$, $F_{14}$.
     \item Conservative rejection: $F_{20}$ $0/500$, $F_{18}$ $0/500$, $F_{09}$ $0/375$, $F_{10}$ $0/375$, $F_{01}$ $1/375$, $F_{17}$ $7/500$.
-    \item Residual false positives: $F_{15}$ $18/375$, $F_{17}$ $7/500$, $F_{01}$ $1/375$. Together they are $26/26$ of all FP.
+    \item Residual false positives: $F_{15}$ $18/375$, $F_{17}$ $7/500$, $F_{01}$ $1/375$ ($26/26$ of all FP).
 \end{itemize}
-Thus the scientific claim is: \emph{unstructured noise, hidden state, and contradictions are rejected; $d\le 2$ arithmetic (including addition with scale drift) is recovered under discrete noise; $d\ge 3$ maps are not replaced by a wrong shallow program; remaining FPR is modular residue and a few chaotic-map accidents.}
 
-\subsection{Cohort-size stability ($N=50$ to $N=5{,}000$)}
-We report nested stratified prefixes of one frozen $N=5{,}000$ draw. Counts at small $N$ are integers (e.g.\ $N=50$ is $9/0/30/11$), not interpolated percentages.
+The scientific claim is therefore: unstructured noise, hidden state, and contradictions are rejected; $d\le 2$ arithmetic (including addition with scale drift) is recovered under discrete noise; $d\ge 3$ maps are not replaced by a wrong shallow program; remaining FPR is modular residue and a few chaotic-map accidents.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.78\textwidth]{figures/fig_family_anatomy.png}
+\caption{MDL acceptance rate by family on $N=5{,}000$ at $d\le 2$. Teal: Recoverable (positives). Salmon: Ambiguous, trap, and white-noise families (negatives). Perfect recovery is confined to teacher-forced addition, $y=2x$, and addition with scale drift.}
+\label{fig:family}
+\end{figure}
+
+\subsection{Effect of search depth}
+\label{sec:depth3}
+If the $45.7\%$ recall were a failure of Two-Part MDL rather than of the search budget, lifting $d_{\max}$ from $2$ to $3$ on the same tables would not recover the missing Recoverable families, or it would do so by flooding the negatives. We re-enumerated the frozen $N=5{,}000$ draw at $d=3$ ($\varepsilon=0.05$, $\Delta=3$ bits, same labels). This is a search-horizon check, not a second protocol: headline numbers remain those of Table~\ref{tab:results}.
+
+The pool grows from $72$ programs ($K=2$, $d=2$) to $20{,}812$ at $d=3$, and to $97{,}506$ on four-input $F_{02}$. Wall-clock was $53$ minutes on four workers.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{c r r r r r r r}
+\toprule
+$d_{\max}$ & PPV & Recall & FPR & TP & FP & FN & F20 \\
+\midrule
+$2$ (protocol) & $97.2\%$ $[96.0, 98.1]$ & $45.7\%$ & $0.87\%$ & $913$ & $26$ & $1087$ & $0/500$ \\
+$3$ & $98.0\%$ $[97.3, 98.6]$ & $88.4\%$ & $1.20\%$ & $1768$ & $36$ & $232$ & $0/500$ \\
+\bottomrule
+\end{tabular}
+\caption{Same seeds, labels, $\varepsilon=0.05$, and $\Delta=3$ bits; only enumeration depth changes. Wilson 95\% CIs on precision. Source: \texttt{results/paper\_a\_sensitivity/d3/}.}
+\label{tab:d3-sweep}
+\end{table}
+
+Recall against the Recoverable cohort rises from $45.7\%$ to $88.4\%$ $[86.9, 89.7]$; precision stays $98.0\%$; white-noise FPR remains $0/500$; hidden-state recurrences $F_{09}$--$F_{10}$ stay at $0/375$. The extra true positives are maps that become expressible at depth $3$: cross-ratio $F_{02}$ ($0\to 150/154$), shared quadratic $F_{06}$ and triangular $F_{07}$ ($0\to 154/154$), similarity $F_{12}$ and trilinear $F_{14}$ ($0/1\to 154/154$), arithmetico-geometric $F_{05}$ ($134\to 154/154$), and most remaining $F_{16}$ thresholds ($110\to 148/153$). Residual false positives remain modular residue $F_{15}$ ($18\to 19/375$), with a few more chaotic-map and contradiction accidents ($F_{17}$: $7\to 13$; $F_{18}$: $0\to 3$). Remaining false negatives are still outside $\text{DSL}_0$ at $d=3$: Heron $F_{08}$ (square root not in the grammar; $33/154$) and positional $F_{13}$ (literal $60\notin C_{\mathrm{init}}$; $52/154$, unchanged).
+
+The $d\le 2$ false negatives were almost all a horizon effect: the $M_0$ test did not invent a wrong shallow formula, and opening one extra layer of $\text{DSL}_0$ recovers those maps without opening the white-noise gate. What $d=3$ does \emph{not} recover is the part of the taxonomy that needs a new primitive or a new constant. We therefore do not re-enumerate at $d=4$: see the protocol box in Section~\ref{sec:combinatorics}.
+
+\subsection{Convergence in $N$}
+\label{sec:convergence}
+We report nested stratified prefixes of one frozen $N=5{,}000$ draw. The $N=500$ block is a prefix of that draw, not an independent study, and is used here only as a sample-size diagnostic. Counts at small $N$ are integers (e.g.\ $N=50$ is $9/0/30/11$), not interpolated percentages.
 
 \begin{table}[htbp]
 \centering
@@ -567,7 +897,7 @@ We report nested stratified prefixes of one frozen $N=5{,}000$ draw. Counts at s
 \resizebox{\textwidth}{!}{
 \begin{tabular}{r c c c c c c}
 \toprule
-\textbf{Cohort Size $N$} & \textbf{Precision} & \textbf{95\% CI} & \textbf{Recall} & \textbf{95\% CI} & \textbf{FPR} & \textbf{95\% CI} \\
+\textbf{Cohort size $N$} & \textbf{Precision} & \textbf{95\% CI} & \textbf{Recall} & \textbf{95\% CI} & \textbf{FPR} & \textbf{95\% CI} \\
 \midrule
 $N = 50$ & 100.0\% & [70.1\%, 100.0\%] & 45.0\% & [25.8\%, 65.8\%] & 0.0\% & [0.0\%, 11.4\%] \\
 $N = 100$ & 100.0\% & [83.2\%, 100.0\%] & 47.5\% & [32.9\%, 62.5\%] & 0.0\% & [0.0\%, 6.0\%] \\
@@ -579,121 +909,211 @@ $N = 5{,}000$ & \textbf{97.2\%} & [96.0\%, 98.1\%] & \textbf{45.7\%} & [43.5\%, 
 \bottomrule
 \end{tabular}
 }
-\caption{Nested prefixes of one $N=5{,}000$ draw. Wilson 95\% CIs from integer TP/FP/TN/FN.}
+\caption{Nested prefixes of one $N=5{,}000$ draw. Wilson 95\% CIs from integer TP/FP/TN/FN. The $N=500$ row is a sensitivity check, not a second headline.}
 \label{tab:convergence}
 \end{table}
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.92\textwidth]{figures/fig10_sample_convergence.png}
-\caption{Precision, recall, and FPR vs number of problem instances (log $N$) with 95\% Wilson intervals. Source: \texttt{results/paper\_a/study\_metrics.json}.}
+\caption{Precision, recall, and FPR versus number of tables (log $N$) with 95\% Wilson intervals. Source: \texttt{results/paper\_a/study\_metrics.json}.}
 \label{fig:convergence}
 \end{figure}
 
-As shown in Table \ref{tab:convergence} and Figure \ref{fig:convergence}:
-\begin{itemize}
-    \item Point estimates of precision sit in $[94.7\%, 100\%]$ for all listed $N$. Intervals at $N=50$ are wide, as they must be with $9$ true positives and $0$ false positives.
-    \item A two-proportion $Z$-test on precision between $N=500$ ($90/95$) and $N=5{,}000$ ($913/939$) yields $Z = -1.36$, $p = 0.17$. Failure to reject equality is \textbf{not} a proof of invariance; the test has little power at $N=500$.
-\end{itemize}
+Point estimates of precision sit in $[94.7\%, 100\%]$ for all listed $N$. Intervals at $N=50$ are wide, as they must be with $9$ true positives and $0$ false positives. A two-proportion $Z$-test on precision between $N=500$ ($90/95$) and $N=5{,}000$ ($913/939$) yields $Z=-1.36$, $p=0.17$. Failure to reject equality is \textbf{not} a proof of invariance; the test has little power at $N=500$.
 
 \subsection{Posterior entropy}
-To describe identifiability, we compute Shannon entropy of the softmax of $2^{-\mathcal{L}}$ over competitive programs:
+\label{sec:entropy}
+To describe identifiability we compute Shannon entropy of the softmax of $2^{-\mathcal{L}}$ over competitive programs:
 \begin{equation}
-H(\mathcal{F} \mid D) = -\sum_{\mathcal{F} \in \mathcal{P}/\sim} P(\mathcal{F} \mid D) \log_2 P(\mathcal{F} \mid D)
+H(\mathcal{F} \mid D) = -\sum_{\mathcal{F} \in \mathcal{P}/\sim} P(\mathcal{F} \mid D) \log_2 P(\mathcal{F} \mid D).
 \end{equation}
-On $N=5{,}000$, a 2-component GMM is preferred to a 1-component Gaussian ($\text{BIC}_1=15758$, $\text{BIC}_2=13772$, $\Delta\text{BIC}\approx 1987$), but this is a \emph{soft} mixture: only $13.4\%$ of instances have $H<0.5$ bit and $10.5\%$ have $H>3$ bits. Most mass lies in between. We therefore do \emph{not} claim a sharp two-regime phase transition.
+Figure~\ref{fig:entropy} is the histogram on the full $N=5{,}000$ draw. A two-component GMM is preferred to a one-component Gaussian ($\mathrm{BIC}_1=15758.16$, $\mathrm{BIC}_2=13771.64$, $\Delta\mathrm{BIC}=1986.5$). This is a \emph{soft} mixture: only $13.4\%$ of instances have $H<0.5$ bit and $10.5\%$ have $H>3$ bits. Most mass lies in between. We therefore do \emph{not} claim a sharp two-regime phase transition.
+
+BIC values are not comparable across sample sizes. The nested $N=500$ prefix of the same draw yields $\mathrm{BIC}_1=1582.98$, $\mathrm{BIC}_2=1099.81$, $\Delta\mathrm{BIC}=483.2$, which likewise prefers two components. Both fits are reported so that the figure and the prefix GMM cannot be read as a contradiction.
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.65\textwidth]{figures/fig7_entropy_histogram.png}
-\caption{Posterior entropy $H(\mathcal{F}\mid D)$ on the $N=500$ prefix, generated from frozen scores (not a synthetic mixture).}
+\caption{Posterior entropy $H(\mathcal{F}\mid D)$ on the frozen $N=5{,}000$ draw. Title BIC values are this $N=5{,}000$ GMM. The nested $N=500$ prefix BIC pair is $\mathrm{BIC}_1=1582.98$, $\mathrm{BIC}_2=1099.81$.}
 \label{fig:entropy}
 \end{figure}
 
-Dedicated DSL-tier and prior-sweep protocols are out of scope of this frozen run; the reported study uses a single $\text{DSL}_0$ and the costs in Table~\ref{tab:dsl0}.
+Sensitivity of the same $d\le 2$ gate to $\Delta_{\mathrm{MDL}}$ and to the data-generating noise rate $\varepsilon$ is reported in Appendix~\ref{app:sensitivity}.
 
-\section{Threats to Validity \& Discussion}
-
-\subsection{Non-Circularity Guarantees \& Mitigation of Grammar Leakage}
-A foundational threat to construct validity in program synthesis benchmarks is circularity or grammar leakage---the accidental structural alignment of benchmark generator code with the synthesizer's grammar. To guarantee strict non-circularity, our evaluation architecture enforces four independent firewalls:
-\begin{enumerate}
-    \item \textbf{Synthesizer Independence:} The synthesizer explores Abstract Syntax Trees $T \in \text{DSL}_0$ via bottom-up algebraic enumeration using only five primitive operators (`ADD`, `SUB`, `MUL`, `DIV`, `COPY`).
-    \item \textbf{Generator Monolithic Decoupling:} The benchmark suite was implemented by an entirely separate software architecture using monolithic Python routines featuring while-loops, dynamic recurrence arrays, state accumulators, and modular congruences that cannot be formed by simple concatenation of $\text{DSL}_0$ primitives.
-    \item \textbf{Axiomatic cost table:} Operator bit costs are the frozen conventions of Table~\ref{tab:dsl0}, set before the $N=5{,}000$ run and not fit to benchmark accuracy.
-    \item \textbf{Protocol tests:} \texttt{tests/scientific/test\_paper\_a\_protocol.py} checks DSL\_0, the Recoverable labelling, and stratified 40/30/20/10 counts. An inherited suite (\texttt{SCI-001}--\texttt{SCI-018}) guards against shortcut primitives and historical-module leakage; it is not a substitute for the Paper~A replay.
-\end{enumerate}
-
-\subsection{Directional Ambiguity in Additive \& Symmetric Systems}
-On symmetric linear tables (such as $z = x + y$), all three causal permutations ($z = x + y$, $x = z - y$, $y = z - x$) evaluate to identical Two-Part description lengths ($\mathcal{L} = 3.500\text{ bits}$). This demonstrates that static observational tables cannot resolve computational causality without temporal execution metadata or explicit register provenance.
-
-\subsection{Scope relative to continuous neural regressors}
+\section{Domain of Validity}
+\label{sec:domain}
 \label{sec:continuous-scope}
-Continuous symbolic regressors and neural function approximators (including Kolmogorov--Arnold networks) target $f:\mathbb{R}^K\to\mathbb{R}$ under $L_2$ losses \citep{udrescu2020aifeynman, cranmer2020pysr, liu2024kan}. That is a different problem class from exact rational programs on six-row tables with discrete jump noise. This protocol does not evaluate KAN, MLP, or genetic $L_2$ search; a numerical confrontation would require a separate continuous benchmark.
+The conclusions of this paper are claims about a \textbf{frozen experimental regime}, not a theory of universal induction. Table~\ref{tab:validity} records what is validated, what is not claimed, and what is left as future work.
 
-\subsection{Construct validity of the Recoverable cohort}
-Recall is computed against the full Recoverable cohort, not against the $d\le 2$ subset. Threshold family $F_{16}$ is only partially recovered ($110/153$): when enough rows fall below $\theta$, $\texttt{COPY}$ is no longer adequate. Residual false positives are modular residue $F_{15}$ ($18/375$), chaotic map $F_{17}$ ($7/500$), and one harmonic-mean accident. White noise and contradictions are rejected. Those facts are properties of the protocol, not post-hoc exclusions.
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}l l@{}}
+\toprule
+\textbf{Component} & \textbf{Scope} \\
+\midrule
+$\text{DSL}_0$ (five operators, $C_{\mathrm{init}}=\{1,2\}$) & validated \\
+$d\le 2$ exhaustive enumeration & validated \\
+Short tables ($n=6$ in the protocol) & validated \\
+Discrete cell corruption (five channels, one kind per cell) & validated \\
+Continuous symbolic regression ($L_2$ / Gaussian) & not claimed \\
+Rich DSL (comparisons, $\sqrt{\cdot}$, extra constants) & future work \\
+\bottomrule
+\end{tabular}
+\caption{Domain of validity. Validated rows are the frozen protocol of Sections~\ref{sec:method}--\ref{sec:results}. Short tables are a validation choice (Section~\ref{sec:why-short}), not a restriction of the estimator to six rows.}
+\label{tab:validity}
+\end{table}
 
-\section{Related Work}
-Our framework sits at the intersection of three literatures:
+Headline precision, recall, and FPR are operating characteristics of that regime. They should not be read as properties of a larger grammar, of continuous $f:\mathbb{R}^K\to\mathbb{R}$, or of a stacked-noise generator. Combined corruption remains future work (Section~\ref{sec:combined-noise}). Continuous symbolic regressors and neural approximators, including Kolmogorov--Arnold networks, target a different problem class \citep{udrescu2020aifeynman, cranmer2023pysr, liu2024kan} and are not evaluated here.
 
-\begin{enumerate}
-    \item \textbf{Algorithmic Information Theory \& Two-Part MDL:} Solomonoff \citep{solomonoff1964formal}, Kolmogorov \citep{kolmogorov1965three}, and Rissanen \citep{rissanen1978modeling, rissanen1989stochastic} formalize Occam's razor as compression \citep{grunwald2007minimum, cover2006elements}. We apply Two-Part MDL to short rational tables with a discrete jump likelihood and an explicit $M_0$ rejection test.
-    \item \textbf{Inductive Program Synthesis:} FlashFill \citep{gulwani2011automating}, DreamCoder \citep{ellis2021dreamcoder}, and inductive logic programming \citep{cropper2022inductive} search programs from specifications. We restrict to exhaustive $d\le 2$ enumeration under cell noise, without library learning or an active oracle.
-    \item \textbf{Symbolic Regression:} AI Feynman \citep{udrescu2020aifeynman} and PySR \citep{cranmer2020pysr} target continuous equations. We do not compare scores with those tools on this discrete benchmark (Section~\ref{sec:continuous-scope}).
-\end{enumerate}
+\section{Discussion}
+\label{sec:discussion}
 
-\section{Conclusion \& Perspectives}
-We studied inverse program synthesis from short, discretely corrupted tables with unobserved scratch-pad states, using Two-Part MDL over $\text{DSL}_0$ at depth $d\le 2$. Under the frozen protocol ($N=5{,}000$, $\varepsilon=0.05$, $\Delta_{\mathrm{MDL}}=3$ bits, Recoverable cohort as the positive class) the three objectives resolve as follows.
+\subsection{Threats to validity}
+\label{sec:threats}
 
-\begin{enumerate}
-    \item \textbf{Objective 1.} Teacher-forced addition, $y=2x$, and addition with scale drift are recovered under discrete noise ($615/615$ on those families). Hidden-state recurrences, contradictions, and white noise are rejected (white-noise FPR $0/500$). Depth $d\ge 3$ DAGs are not replaced by a wrong shallow formula; they contribute false negatives. Residual FPR ($0.87\%$) is modular residue and a few chaotic-map accidents.
-    \item \textbf{Objective 2.} Precision remains in $95$--$100\%$ on nested prefixes with shrinking Wilson intervals. Recall against the Recoverable cohort is $45.7\%$: a search-depth ceiling, not a Kraft theorem. A non-significant two-proportion test ($p=0.17$) does not prove invariance.
-    \item \textbf{Objective 3.} Posterior entropy is heterogeneous. A two-component GMM is preferred by BIC, but most instances are not in the extreme $H<0.5$ or $H>3$ bins, so we do not claim a sharp phase transition.
-\end{enumerate}
+\paragraph{Construct validity.}
+The positive class is the Recoverable cohort as defined by the protocol, not the subset of maps expressible at $d\le 2$. Headline recall $45.7\%$ is therefore a statement about that cohort, and is expected to be far below $615/615$. Raising $d_{\max}$ to $3$ on the same tables lifts recall to $88.4\%$ without a white-noise leak, which is evidence that those false negatives were a search ceiling rather than a labelling artefact (Section~\ref{sec:depth3}). Threshold family $F_{16}$ is only partially recovered at $d=2$ ($110/153$): when enough rows fall below $\theta$, \texttt{COPY} is no longer adequate ($148/153$ at $d=3$). Residual false positives at $d=2$ are modular residue $F_{15}$, chaotic map $F_{17}$, and one harmonic-mean accident. Those facts are properties of the construct, not post-hoc exclusions.
 
-Future work---not evaluated here---includes search beyond $d=2$, sensitivity in $\Delta_{\mathrm{MDL}}$ and $\varepsilon$, and applying the same gate to empirical tables from a concrete domain. Continuous $L_2$ regressors (MLP, KAN) belong to a separate benchmark.
+A second construct threat is grammar leakage: accidental alignment of generator code with the synthesizer. Mitigation is architectural rather than rhetorical. The synthesizer enumerates $\text{DSL}_0$ ASTs; the generators are independent Python routines with loops, dynamic arrays, and modular arithmetic that cannot be formed by concatenating $\text{DSL}_0$ nodes. Operator costs were frozen before the $N=5{,}000$ run (Section~\ref{sec:costs}). Companion protocol tests check $\text{DSL}_0$, Recoverable labels, and the $40/30/20/10$ split.
+\label{sec:construct}
+
+\paragraph{Internal validity.}
+All methods share the same enumerative budget, the same tables, and the same positive class, so the baseline comparison in Table~\ref{tab:baselines} is internally matched. Nested prefixes are not independent replications: $N=500$ is a subset of $N=5{,}000$, and the two-proportion test in Section~\ref{sec:convergence} is under-powered. The $d=3$ check changes only search depth; seeds, labels, $\varepsilon$, and $\Delta$ are held fixed. Directional ambiguity remains: on a symmetric additive table, $\texttt{ADD}(x,y)$, $\texttt{SUB}(z,y)$ in the reverse causal role, and the swapped operands evaluate to the same Two-Part length ($3.5$ bits for a pure addition). Static observational tables cannot resolve computational causality without temporal metadata.
+
+\paragraph{External validity.}
+The study is the synthetic regime of Table~\ref{tab:validity}. The eight-map sanity check (Section~\ref{sec:sanity}) is a public-function coherence test, not a second benchmark and not a real-world corpus. Results are conditional on $\text{DSL}_0$, $d\le 2$, $\varepsilon=0.05$, six-row tables, and the Option~C Recoverable definition. They should not be read as operating characteristics of a larger DSL, of continuous $L_2$ regressors, or of a field dataset.
+
+\paragraph{Reproducibility.}
+Seeds, generator code, scorer, and JSON artefacts are released (see the companion artefact file). The worked $F_{11}$ table of Section~\ref{sec:worked} can be recomputed from the published formulae without the $N=5{,}000$ draw. Figure scripts read the frozen metrics JSON and do not re-estimate metrics. The eight-map sanity check (Section~\ref{sec:sanity}) is a separate artefact, not part of that JSON.
+
+\subsection{Combined discrete noise is future work}
+\label{sec:combined-noise}
+The frozen generator injects at most one jump per cell. A Bernoulli trial at rate $\varepsilon$ selects a single kind---scale drift, carry, or arithmetic slip, each up or down---and returns. Superposition (drift then carry on the same cell, or drift plus a slip) is not implemented. Distinct cells of one table can independently receive different kinds, but that is not a combined-noise protocol: at $\varepsilon=0.05$ the expected number of corrupted training cells is $0.30$. Combined corruption remains future work.
+
+Family $F_{19}$ is a structured scale factor on an otherwise clean addition, not a stack of two channels. The scorer's mixture can assign mass to more than one channel for a given residual, which is a likelihood geometry, not a data-generating stack. Appendix~\ref{app:sensitivity} varies the \emph{rate} $\varepsilon$ of a single-channel injection, not the composition of channels.
+
+\subsection{Per-instance sample size $n=6$}
+\label{sec:n6-power}
+Each MDL decision uses $n=6$ training cells. That is the validation protocol of Section~\ref{sec:why-short}, not a restriction of the estimator to six-row tables. $N=5{,}000$ estimates the operating characteristics of that six-cell gate; it does not add Fisher information to any one table.
+
+On six points the identified object is a map $\mathcal{X}_{\mathrm{obs}}\to\mathcal{Y}$ with $|\mathcal{X}_{\mathrm{obs}}|\le 6$, which is why we report $H(\mathcal{F}\mid D)$ rather than a unique program. The expected number of corrupted training cells is $n\varepsilon=0.30$; about $1-(1-\varepsilon)^n\approx 26\%$ of non-trap tables contain at least one discrete jump, which is why exact matching recall is $18.2\%$ and why a noise channel is required at all. The null $M_0$ fits two Gaussian parameters on the same six $y$-values; a $3$-bit margin on so few cells is a working threshold, not a high-powered likelihood-ratio test. Two held-out rows exist in the generator but are unused by the frozen gate.
+
+\subsection{Changes from v1.0.0 (Option C relabeling)}
+\label{sec:version-changes}
+This manuscript supersedes the v1.0.0 preprint labeling. Two families moved into the positive class: $F_{16}$ (piecewise threshold) was Ambiguous and is Recoverable here; $F_{19}$ (addition with scale drift) was a Trap and is Recoverable here. The $40/30/20/10$ mix is unchanged as percentages. Headline recall $45.7\%$ is therefore not a like-for-like successor of a v1.0.0 recall computed on the old positive class.
+
+A relabeling diagnostic on the same frozen $N=5{,}000$ predictions (no re-enumeration) makes the definitional share explicit. $F_{16}$ and $F_{19}$ contribute $110+153=263$ of $913$ true positives ($28.8\%$). If those two families are counted as negatives, as in v1.0.0, the remaining Recoverable instances give $\mathrm{TP}=650$, $\mathrm{FN}=1044$, recall $650/1694=38.4\%$, while the $263$ accepts become false positives ($\mathrm{FP}=289$, $\mathrm{FPR}=8.7\%$, $\mathrm{PPV}=69.2\%$). Option C is a protocol choice, argued in Section~\ref{sec:n6-power} for $F_{16}$ on six-row support and by the error model for $F_{19}$, not an improvement of the enumerator.
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+\paragraph{What is demonstrated.}
+The frozen protocol reconstructs discrete programs from short numerical tables when intermediate registers are latent and errors are discrete corruptions rather than Gaussian noise. Concretely:
+
+\begin{itemize}
+    \item \textbf{Short tables.} Each decision uses $n=6$ rows; $N=5{,}000$ counts independent tables (Section~\ref{sec:why-short}).
+    \item \textbf{Finite DSL.} Search is $\text{DSL}_0=\{\texttt{ADD},\texttt{SUB},\texttt{MUL},\texttt{DIV},\texttt{COPY}\}$ with $C_{\mathrm{init}}=\{1,2\}$.
+    \item \textbf{Exhaustive enumeration.} Every tree at $d\le 2$ is scored; $d=3$ is a horizon check, not a second method.
+    \item \textbf{Discrete corruption.} A five-channel jump likelihood, not an $L_2$ residual, is the data model.
+\end{itemize}
+
+On that regime the Recoverable cohort is recovered at precision $97.2\%$ and recall $45.7\%$, with white-noise FPR $0/500$ (Section~\ref{sec:main-results}). Maps in the $d\le 2$ pool are accepted under discrete noise; maps that need depth $3$ or a new primitive are rejected rather than replaced by a wrong shallow formula. The eight-map sanity check (Section~\ref{sec:sanity}) agrees: $2x$, $x+2$, $xy$, $x$, and $x-y$ are accepted at $d=2$; $3x+1$, $x^2+2x$, and $(x+1)/(x-1)$ are accepted at $d=3$.
+
+\paragraph{What is not claimed.}
+The paper does not claim universal induction, unique causal discovery from a static table, recovery in an arbitrary DSL, or a result about continuous symbolic regression.
+
+\paragraph{Future work.}
+A richer DSL, larger structured tables, and historical validation.
+
+\section*{Acknowledgements}
+Large language models were used as writing and programming assistants. All scientific claims, protocol constants, numerical results, and bibliographic entries were checked by the author against the frozen artefacts; the author takes full responsibility for the contents.
 
 \clearpage
 \appendix
 
-\section{Algorithmic Specification \& Reproducibility Protocol}
+\section{Algorithmic Specification}
+\label{app:algorithm}
 
-\subsection{Algorithm 1: Bottom-Up Two-Part MDL Program Synthesis}
 \begin{algorithm}[H]
-\caption{Bottom-Up Two-Part MDL Inverse Program Synthesis}
+\caption{Bottom-up Two-Part MDL inverse program synthesis}
 \label{alg:synthesis}
 \begin{algorithmic}[1]
-\REQUIRE Input table $D = \{(x_i, y_i, w_i)\}_{i=1}^N$, grammar $\text{DSL}_0$, max depth $d_{\max}$, margin $\Delta_{\text{MDL}} = 3.0\text{ b}$.
-\ENSURE Optimal synthesized model $M^* = (P^*, E^*)$ or Null Rejection $M_0$.
-\STATE Compute null model description length $\mathcal{L}(M_0, D) = L(M_0) + L(D \mid M_0)$.
-\STATE Initialize candidate pool $\mathcal{P}_0 \leftarrow \{ \text{\texttt{INPUT}}(k) \mid k < \text{dim}(\mathcal{X}) \} \cup \{ \text{\texttt{CONST}}(c) \mid c \in \mathcal{C}_{\text{init}} \}$.
-\FOR{$d = 1$ to $d_{\max}$}
-    \STATE $\mathcal{P}_d \leftarrow \mathcal{P}_{d-1}$
-    \FORALL{$\text{op} \in \text{DSL}_0$ with arity $k$}
-        \FORALL{tuples $(T_1, \dots, T_k) \in \mathcal{P}_{d-1}^k$ with $\max_j \text{depth}(T_j) = d-1$}
-            \IF{Commutative symmetry check passes \AND Domain guards satisfied}
-                \STATE Construct candidate AST $T \leftarrow \text{op}(T_1, \dots, T_k)$.
-                \STATE Compute compositional program cost $L(T) = \sum_{v \in V(T)} L(\text{op}(v))$.
-                \STATE Execute trace: $\hat{Y} \leftarrow (\llbracket T \rrbracket(x_1), \dots, \llbracket T \rrbracket(x_N))$.
-                \STATE Compute discrete error loss $L(D \mid T, E) = -\sum_{i=1}^N w_i \log_2 P(y_i \mid \hat{y}_i, Z_i(T), E)$.
-                \STATE Compute total description length $\mathcal{L}(T, D) = L(T) + L(D \mid T, E)$.
-                \STATE $\mathcal{P}_d \leftarrow \mathcal{P}_d \cup \{ T \}$.
+\REQUIRE Table $D=\{(x_i,y_i)\}_{i=1}^{n}$, grammar $\text{DSL}_0$, max depth $d_{\max}$, margin $\Delta_{\text{MDL}}=3$ bits.
+\ENSURE $P^*$ or conservative rejection $M_0$.
+\STATE Compute $L(M_0,D)$ as a Gaussian-marginal encoding of $\{y_i\}$.
+\STATE $\mathcal{P}_1 \leftarrow \{\texttt{INPUT}(k)\}\cup\{\texttt{CONST}(c):c\in C_{\mathrm{init}}\}$.
+\STATE $\mathrm{seen}\leftarrow\{\mathrm{canonical}(T):T\in\mathcal{P}_1\}$.
+\FOR{$d = 2$ to $d_{\max}$}
+    \STATE $\mathcal{P}_d \leftarrow \emptyset$
+    \FORALL{op $\in\text{DSL}_0$ of arity $k$}
+        \FORALL{argument tuples of exact depth $d$}
+            \STATE $T\leftarrow\mathrm{op}(T_1,\dots,T_k)$
+            \IF{$\mathrm{canonical}(T)\notin\mathrm{seen}$ and domain guards hold}
+                \STATE $\mathrm{seen}\leftarrow\mathrm{seen}\cup\{\mathrm{canonical}(T)\}$
+                \STATE $L(T)\leftarrow\sum_v L(\mathrm{op}(v))$
+                \STATE $L(D\mid T)\leftarrow -\sum_i\log_2 P(y_i\mid\llbracket T\rrbracket(x_i),Z_i(T),E)$
+                \STATE $\mathcal{P}_d\leftarrow\mathcal{P}_d\cup\{T\}$
             \ENDIF
         \ENDFOR
     \ENDFOR
 \ENDFOR
-\STATE Partition $\mathcal{P}_{d_{\max}}$ into functional equivalence classes $\mathcal{F} \in \mathcal{P}/\sim$ based on output signatures $\hat{Y}$.
-\STATE Find minimum description length program $P^* \leftarrow \arg\min_{T \in \mathcal{P}_{d_{\max}}} \mathcal{L}(T, D)$.
-\IF{$\mathcal{L}(P^*, D) < \mathcal{L}(M_0, D) - \Delta_{\text{MDL}}$}
-    \RETURN $P^*$ (Hypothesis Accepted)
+\STATE $P^*\leftarrow\arg\min_{T\in\bigcup_d\mathcal{P}_d}\bigl(L(T)+L(D\mid T)\bigr)$
+\IF{$\mathcal{L}(P^*,D)<L(M_0,D)-\Delta_{\text{MDL}}$}
+    \RETURN $P^*$
 \ELSE
-    \RETURN $M_0$ (Conservative Rejection: Under-Determined / Pure Noise)
+    \RETURN $M_0$
 \ENDIF
 \end{algorithmic}
 \end{algorithm}
 
-\section{Mathematical Formulation of the 20 Benchmark Generator Families}
-Table \ref{tab:gen_equations} details the exact underlying generative equations, state transition rules, and sampling bounds for all 20 benchmark families:
+Canonical-string identity is the only syntactic filter. Commutativity is not quotiented: $\texttt{ADD}(x_0,x_1)$ and $\texttt{ADD}(x_1,x_0)$ both enter the pool.
+
+\section{Sensitivity of $\Delta$ and $\varepsilon$ at $d\le 2$}
+\label{app:sensitivity}
+The headline protocol remains $d\le 2$, $\Delta_{\mathrm{MDL}}=3$ bits, and data-generating $\varepsilon=0.05$. This appendix asks whether $\Delta$ and $\varepsilon$ are knife-edges at that depth. The $d=3$ horizon check is in Section~\ref{sec:depth3}. The scorer stays at $\varepsilon=0.05$. Artefacts: \texttt{results/paper\_a\_sensitivity/}.
+
+\paragraph{Margin $\Delta_{\mathrm{MDL}}$.}
+On the frozen $N=5{,}000$ scores we re-apply the $M_0$ test at $\Delta\in\{1,3,5\}$ bits (accept iff $\delta>\Delta$), without re-enumeration. Precision stays in $96$--$99\%$; recall moves by about two points; residual false positives remain modular residue $F_{15}$ and a few chaotic-map accidents $F_{17}$ (Table~\ref{tab:delta-sweep}). $\Delta=3$ is therefore a working threshold, not a unique optimum.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{c r r r r r r}
+\toprule
+$\Delta$ (bits) & PPV & Recall & FPR & TP & FP & FN \\
+\midrule
+$1$ & $96.0\%$ $[94.5, 97.0]$ & $46.2\%$ & $1.30\%$ & $925$ & $39$ & $1075$ \\
+$3$ (protocol) & $97.2\%$ $[96.0, 98.1]$ & $45.7\%$ & $0.87\%$ & $913$ & $26$ & $1087$ \\
+$5$ & $98.6\%$ $[97.5, 99.2]$ & $44.5\%$ & $0.43\%$ & $889$ & $13$ & $1111$ \\
+\bottomrule
+\end{tabular}
+\caption{Re-threshold of the frozen $N=5{,}000$ run. Wilson 95\% CIs on precision. Same instances; only $\Delta$ changes.}
+\label{tab:delta-sweep}
+\end{table}
+
+\paragraph{Data-generating $\varepsilon$.}
+We regenerate nested prefixes at $\varepsilon\in\{0, 0.05, 0.10\}$ with the same seeds and scorer. Precision remains $97\%$ to the reported digit; recall drops by about three points from clean tables to $\varepsilon=0.10$; white-noise FPR stays $0/500$ (Table~\ref{tab:eps-sweep}). Residual FP is still $F_{15}$ (rising from $11$ to $23$ in $375$) plus a handful of $F_{17}$. The gate is conservative across this noise range; it is not calibrated to a single $\varepsilon$.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{c r r r r r r}
+\toprule
+$\varepsilon$ & PPV & Recall & FPR & TP & FP & F20 \\
+\midrule
+$0$ & $97.9\%$ $[96.8, 98.6]$ & $47.0\%$ & $0.67\%$ & $940$ & $20$ & $0/500$ \\
+$0.05$ (protocol) & $97.2\%$ $[96.0, 98.1]$ & $45.7\%$ & $0.87\%$ & $913$ & $26$ & $0/500$ \\
+$0.10$ & $96.9\%$ $[95.6, 97.9]$ & $44.4\%$ & $0.93\%$ & $887$ & $28$ & $0/500$ \\
+\bottomrule
+\end{tabular}
+\caption{Matched $N=5{,}000$ regenerations at $d\le 2$. The likelihood model is held at $\varepsilon=0.05$. F20 is the white-noise family.}
+\label{tab:eps-sweep}
+\end{table}
+
+\section{Mathematical formulation of the 20 generator families}
+Table~\ref{tab:gen_equations} records the generative equations used by \texttt{src/synthetic/generator\_v2.py}.
 
 \begin{table}[htbp]
 \centering
@@ -701,52 +1121,64 @@ Table \ref{tab:gen_equations} details the exact underlying generative equations,
 \resizebox{\textwidth}{!}{
 \begin{tabular}{l p{0.36\textwidth} p{0.36\textwidth} c}
 \toprule
-\textbf{Family ID} & \textbf{Mathematical Definition} & \textbf{Execution Semantics / State Recurrence} & \textbf{Inputs $K$} \\
+\textbf{Family ID} & \textbf{Mathematical definition} & \textbf{Execution semantics} & \textbf{Inputs $K$} \\
 \midrule
-$F_{01}$ (Harmonic) & $y = 2 x_0 x_1 / (x_0 + x_1)$ & Multi-step rational quotient with shared denominator & 2 \\
-$F_{02}$ (Cross Ratio) & $y = (x_0 - x_1) / (x_2 - x_3)$ & 4-variable projective invariant difference quotient & 4 \\
-$F_{03}$ (Fibonacci) & teacher-forced $(y_{k-2},y_{k-1})\mapsto y_k$ & Same as $\texttt{ADD}$ on two previous terms & 2 \\
+$F_{01}$ (Harmonic) & $y = 2 x_0 x_1 / (x_0 + x_1)$ & Multi-step rational quotient & 2 \\
+$F_{02}$ (Cross ratio) & $y = (x_0 - x_1) / (x_2 - x_3)$ & 4-variable difference quotient & 4 \\
+$F_{03}$ (Fibonacci) & teacher-forced $(y_{k-2},y_{k-1})\mapsto y_k$ & Same as \texttt{ADD} on two previous terms & 2 \\
 $F_{04}$ (Lucas) & teacher-forced, $(y_0,y_1)=(2,1)$ & Same operator as $F_{03}$ & 2 \\
-$F_{05}$ (Arith-Geom) & $y_k = 2 y_{k-1} + 1$ & Affine recurrence on previous output & 1 \\
-$F_{06}$ (Quadratic) & $y = x_0^2 - x_1^2 = (x_0 - x_1)(x_0 + x_1)$ & Degree-2 homogeneous polynomial with shared DAG registers & 2 \\
-$F_{07}$ (Triangular) & $y = x_0(x_0 + 1) / 2$ & Monomial quadratic map with affine shift and bisection & 1 \\
-$F_{08}$ (Heron Area) & Heronian triples; $y=\sqrt{s(s-a)(s-b)(s-c)}$ & $\sqrt{\cdot}$ not in $\text{DSL}_0$ & 3 \\
-$F_{09}$ (Accumulator) & $S_k = S_{k-1} + x_k, \; y_k = S_k$ & Stateful cumulative memory integration & 1 \\
-$F_{10}$ (Moving Avg) & $y_k = \frac{1}{W} \sum_{j=0}^{W-1} x_{k-j}, \; W=3$ & Sliding finite-impulse response windowed filter & 1 \\
-$F_{11}$ (Scaling) & $y = 2 x_0$ & Atomic linear dilation in $C_{\mathrm{init}}$ & 1 \\
-$F_{12}$ (Similarity) & $y = (x_0 / x_1)^2$ & Degree-2 rational similarity ratio & 2 \\
-$F_{13}$ (Positional) & $y = x_0 \cdot 60^{-e}, \; e \in \{-2, -1, 0, 1, 2\}$ & Floating base-scale mantissa extraction & 1 \\
-$F_{14}$ (Volumetric) & $y = x_0 \cdot x_1 \cdot x_2$ & Trilinear product capacity calculation & 3 \\
-$F_{15}$ (Modular) & $y = x_0 \pmod{m}, \; m \in \{2, 3, 5, 7, 10\}$ & Non-linear periodic integer congruence & 1 \\
-$F_{16}$ (Step Activation) & $y = x_0 \cdot \mathbb{I}(x_0 \ge \theta)$ & Often $\texttt{COPY}$ on short support; recoverable & 1 \\
-$F_{17}$ (Chaotic Map) & $y = 2^{x_0} \pmod{1000}$ & Non-compositional exponential trap & 1 \\
-$F_{18}$ (Contradiction) & $(x_i, y_1) \land (x_i, y_2), \; y_1 \ne y_2$ & Inconsistent input-output contradiction trap & 1 \\
-$F_{19}$ (Noise Drift) & $y=(x_0+x_1)\,60^{\mathrm{Ber}(0.5)}$ & Recoverable addition plus scale drift & 2 \\
-$F_{20}$ (White Noise) & $y\sim\mathrm{Unif}\{100,\ldots,999\}$ & Unstructured i.i.d.\ integers & 2 \\
+$F_{05}$ (Arith-geom) & $y_k = 2 y_{k-1} + 1$ & Affine recurrence on previous output & 1 \\
+$F_{06}$ (Quadratic) & $y = x_0^2 - x_1^2$ & Degree-2 homogeneous polynomial & 2 \\
+$F_{07}$ (Triangular) & $y = x_0(x_0 + 1) / 2$ & Quadratic monomial with bisection & 1 \\
+$F_{08}$ (Heron) & Heronian triples; $y=\sqrt{s(s-a)(s-b)(s-c)}$ & $\sqrt{\cdot}$ not in $\text{DSL}_0$ & 3 \\
+$F_{09}$ (Accumulator) & $S_k = S_{k-1} + x_k, \; y_k = S_k$ & Stateful cumulative memory & 1 \\
+$F_{10}$ (Moving avg) & $y_k = \frac{1}{W} \sum_{j=0}^{W-1} x_{k-j}, \; W=3$ & Sliding window & 1 \\
+$F_{11}$ (Scaling) & $y = 2 x_0$ & Linear dilation; MDL prefers $\texttt{ADD}(x,x)$ & 1 \\
+$F_{12}$ (Similarity) & $y = (x_0 / x_1)^2$ & Degree-2 rational ratio & 2 \\
+$F_{13}$ (Positional) & $y = x_0 \cdot 60^{-e}, \; e \in \{-2, \ldots, 2\}$ & Base-scale mantissa & 1 \\
+$F_{14}$ (Volumetric) & $y = x_0 \cdot x_1 \cdot x_2$ & Trilinear product & 3 \\
+$F_{15}$ (Modular) & $y = x_0 \pmod{m}, \; m \in \{2, 3, 5, 7, 10\}$ & Integer congruence & 1 \\
+$F_{16}$ (Step) & $y = x_0 \cdot \mathbb{I}(x_0 \ge \theta)$ & Often \texttt{COPY} on short support & 1 \\
+$F_{17}$ (Chaotic) & $y = 2^{x_0} \pmod{1000}$ & Non-compositional exponential trap & 1 \\
+$F_{18}$ (Contradiction) & $(x_i, y_1) \land (x_i, y_2), \; y_1 \ne y_2$ & Inconsistent I/O trap & 1 \\
+$F_{19}$ (Noise drift) & $y=(x_0+x_1)\,60^{\mathrm{Ber}(0.5)}$ & Recoverable addition plus scale drift & 2 \\
+$F_{20}$ (White noise) & $y\sim\mathrm{Unif}\{100,\ldots,999\}$ & Unstructured i.i.d.\ integers & 2 \\
 \bottomrule
 \end{tabular}
 }
-\caption{Explicit Mathematical Formulations for the 20 Benchmark Generator Families.}
+\caption{Generative equations for the 20 benchmark families.}
 \label{tab:gen_equations}
 \end{table}
 
 \clearpage
 \begin{thebibliography}{99}
 
+\bibitem[Alur et~al.(2013)Alur, Bodik, Juniwal, Martin, Raghothaman, Seshia, Singh, Solar-Lezama, Torlak, and Udupa]{alur2013sygus}
+Alur, Rajeev, Rastislav Bodik, Garvit Juniwal, Milo M. K. Martin, Mukund Raghothaman, Sanjit A. Seshia, Rishabh Singh, Armando Solar-Lezama, Emina Torlak, and Abhishek Udupa (2013). ``Syntax-Guided Synthesis.'' In \textit{FMCAD}.
+
+\bibitem[Balog et~al.(2017)Balog, Gaunt, Brockschmidt, Nowozin, and Kohli]{balog2017deepcoder}
+Balog, Matej, Alexander L. Gaunt, Marc Brockschmidt, Sebastian Nowozin, and Pushmeet Kohli (2017). ``DeepCoder: Learning to Write Programs.'' In \textit{ICLR}. \url{https://arxiv.org/abs/1611.01989}
+
+\bibitem[Barron et~al.(1998)Barron, Rissanen, and Yu]{barron1998minimum}
+Barron, Andrew, Jorma Rissanen, and Bin Yu (1998). ``The Minimum Description Length Principle in Coding and Modeling.'' \textit{IEEE Transactions on Information Theory}, 44(6): 2743--2760. \url{https://doi.org/10.1109/18.720554}
+
 \bibitem[Cover and Thomas(2006)]{cover2006elements}
 Cover, Thomas M., and Joy A. Thomas (2006). \textit{Elements of Information Theory}. 2nd ed. Hoboken, NJ: John Wiley \& Sons. \url{https://doi.org/10.1002/047174882X}
 
-\bibitem[Cranmer(2020)]{cranmer2020pysr}
-Cranmer, Miles (2020). "Interpretable Machine Learning for Science with PySR and SymbolicRegression.jl." \textit{arXiv preprint arXiv:2006.11287}. \url{https://arxiv.org/abs/2006.11287}
+\bibitem[Cranmer(2023)]{cranmer2023pysr}
+Cranmer, Miles (2023). ``Interpretable Machine Learning for Science with PySR and SymbolicRegression.jl.'' \textit{arXiv preprint arXiv:2305.01582}. \url{https://arxiv.org/abs/2305.01582}
 
 \bibitem[Cropper et~al.(2022)Cropper, Duman\v{c}i\'{c}, Evans, and Muggleton]{cropper2022inductive}
-Cropper, Andrew, Sebastijan Duman\v{c}i\'{c}, Richard Evans, and Stephen H. Muggleton (2022). "Inductive Logic Programming at 30: A New Introduction." \textit{Journal of Artificial Intelligence Research}, 74: 765--850. \url{https://doi.org/10.1613/jair.1.13507}
+Cropper, Andrew, Sebastijan Duman\v{c}i\'{c}, Richard Evans, and Stephen H. Muggleton (2022). ``Inductive Logic Programming at 30: A New Introduction.'' \textit{Journal of Artificial Intelligence Research}, 74: 765--850. \url{https://doi.org/10.1613/jair.1.13507}
+
+\bibitem[Devlin et~al.(2017)Devlin, Uesato, Bhupatiraju, Singh, Mohamed, and Kohli]{devlin2017robustfill}
+Devlin, Jacob, Jonathan Uesato, Surya Bhupatiraju, Rishabh Singh, Abdel-rahman Mohamed, and Pushmeet Kohli (2017). ``RobustFill: Neural Program Learning under Noisy I/O.'' In \textit{ICML}. \url{https://arxiv.org/abs/1703.07469}
 
 \bibitem[Elias(1975)]{elias1975universal}
-Elias, Peter (1975). "Universal Codeword Sets and Representations of the Integers." \textit{IEEE Transactions on Information Theory}, 21(2): 194--203. \url{https://doi.org/10.1109/TIT.1975.1055349}
+Elias, Peter (1975). ``Universal Codeword Sets and Representations of the Integers.'' \textit{IEEE Transactions on Information Theory}, 21(2): 194--203. \url{https://doi.org/10.1109/TIT.1975.1055349}
 
 \bibitem[Ellis et~al.(2021)Ellis, Wong, Nye, Sable-Meyer, Cary, Morales, Hewitt, Solar-Lezama, and Tenenbaum]{ellis2021dreamcoder}
-Ellis, Kevin, Catherine Wong, Maxwell Nye, Mathias Sable-Meyer, Luc Cary, Lucas Morales, Luke Hewitt, Armando Solar-Lezama, and Joshua B. Tenenbaum (2021). "DreamCoder: Bootstrapping Inductive Program Synthesis with Wake-Sleep Library Learning." \textit{Nature Machine Intelligence}, 3(7): 808--817. \url{https://doi.org/10.1038/s42256-021-00360-1}
+Ellis, Kevin, Catherine Wong, Maxwell Nye, Mathias Sable-Meyer, Luc Cary, Lucas Morales, Luke Hewitt, Armando Solar-Lezama, and Joshua B. Tenenbaum (2021). ``DreamCoder: Bootstrapping Inductive Program Synthesis with Wake-Sleep Library Learning.'' \textit{Nature Machine Intelligence}, 3(7): 808--817. \url{https://doi.org/10.1038/s42256-021-00360-1}
 
 \bibitem[Gelman et~al.(2013)Gelman, Carlin, Stern, Dunson, Vehtari, and Rubin]{gelman2013bayesian}
 Gelman, Andrew, John B. Carlin, Hal S. Stern, David B. Dunson, Aki Vehtari, and Donald B. Rubin (2013). \textit{Bayesian Data Analysis}. 3rd ed. Boca Raton, FL: Chapman and Hall/CRC. \url{https://doi.org/10.1201/b16018}
@@ -755,31 +1187,49 @@ Gelman, Andrew, John B. Carlin, Hal S. Stern, David B. Dunson, Aki Vehtari, and 
 Gr\"unwald, Peter D. (2007). \textit{The Minimum Description Length Principle}. Cambridge, MA: MIT Press.
 
 \bibitem[Gulwani(2011)]{gulwani2011automating}
-Gulwani, Sumit (2011). "Automating String Processing in Spreadsheets Using Input-Output Examples." In \textit{Proceedings of the 38th ACM SIGPLAN-SIGACT Symposium on Principles of Programming Languages (POPL '11)}, pp. 317--330. \url{https://doi.org/10.1145/1926385.1926423}
+Gulwani, Sumit (2011). ``Automating String Processing in Spreadsheets Using Input-Output Examples.'' In \textit{Proceedings of the 38th ACM SIGPLAN-SIGACT Symposium on Principles of Programming Languages (POPL '11)}, pp. 317--330. \url{https://doi.org/10.1145/1926385.1926423}
+
+\bibitem[Gulwani et~al.(2017)Gulwani, Polozov, and Singh]{gulwani2017program}
+Gulwani, Sumit, Oleksandr Polozov, and Rishabh Singh (2017). ``Program Synthesis.'' \textit{Foundations and Trends in Programming Languages}, 4(1--2): 1--119. \url{https://doi.org/10.1561/2500000010}
+
+\bibitem[Huber(1964)]{huber1964robust}
+Huber, Peter J. (1964). ``Robust Estimation of a Location Parameter.'' \textit{Annals of Mathematical Statistics}, 35(1): 73--101. \url{https://doi.org/10.1214/aoms/1177703732}
 
 \bibitem[Kass and Raftery(1995)]{kass1995bayes}
-Kass, Robert E., and Adrian E. Raftery (1995). "Bayes Factors." \textit{Journal of the American Statistical Association}, 90(430): 773--795. \url{https://doi.org/10.1080/01621459.1995.10476572}
+Kass, Robert E., and Adrian E. Raftery (1995). ``Bayes Factors.'' \textit{Journal of the American Statistical Association}, 90(430): 773--795. \url{https://doi.org/10.1080/01621459.1995.10476572}
 
 \bibitem[Kolmogorov(1965)]{kolmogorov1965three}
-Kolmogorov, Andrei N. (1965). "Three Approaches to the Quantitative Definition of Information." \textit{Problems of Information Transmission}, 1(1): 1--7.
+Kolmogorov, Andrei N. (1965). ``Three Approaches to the Quantitative Definition of Information.'' \textit{Problems of Information Transmission}, 1(1): 1--7.
 
 \bibitem[Liu et~al.(2024)Liu, Wang, Vaidya, Ruehle, Halverson, Solja\v{c}i\'{c}, Hou, and Tegmark]{liu2024kan}
-Liu, Ziming, Yixuan Wang, Sachin Vaidya, Fabian Ruehle, James Halverson, Marin Solja\v{c}i\'{c}, Thomas Y. Hou, and Max Tegmark (2024). "KAN: Kolmogorov-Arnold Networks." \textit{arXiv preprint arXiv:2404.19756}. \url{https://arxiv.org/abs/2404.19756}
+Liu, Ziming, Yixuan Wang, Sachin Vaidya, Fabian Ruehle, James Halverson, Marin Solja\v{c}i\'{c}, Thomas Y. Hou, and Max Tegmark (2024). ``KAN: Kolmogorov-Arnold Networks.'' \textit{arXiv preprint arXiv:2404.19756}. \url{https://arxiv.org/abs/2404.19756}
+
+\bibitem[Muggleton(1995)]{muggleton1995inverse}
+Muggleton, Stephen (1995). ``Inverse Entailment and Progol.'' \textit{New Generation Computing}, 13(3--4): 245--286. \url{https://doi.org/10.1007/BF03037227}
+
+\bibitem[Polozov and Gulwani(2015)]{polozov2015flashmeta}
+Polozov, Oleksandr, and Sumit Gulwani (2015). ``FlashMeta: A Framework for Inductive Program Synthesis.'' In \textit{OOPSLA}. \url{https://doi.org/10.1145/2814228.2816739}
 
 \bibitem[Rissanen(1978)]{rissanen1978modeling}
-Rissanen, Jorma (1978). "Modeling by Shortest Data Description." \textit{Automatica}, 14(5): 465--471. \url{https://doi.org/10.1016/0005-1098(78)90005-5}
+Rissanen, Jorma (1978). ``Modeling by Shortest Data Description.'' \textit{Automatica}, 14(5): 465--471. \url{https://doi.org/10.1016/0005-1098(78)90005-5}
 
 \bibitem[Rissanen(1989)]{rissanen1989stochastic}
 Rissanen, Jorma (1989). \textit{Stochastic Complexity in Statistical Inquiry}. Singapore: World Scientific Publishing. \url{https://doi.org/10.1142/0969}
 
+\bibitem[Schmidt and Lipson(2009)]{schmidt2009distilling}
+Schmidt, Michael, and Hod Lipson (2009). ``Distilling Free-Form Natural Laws from Experimental Data.'' \textit{Science}, 324(5923): 81--85. \url{https://doi.org/10.1126/science.1165893}
+
+\bibitem[Solar-Lezama(2008)]{solarlezama2008sketch}
+Solar-Lezama, Armando (2008). \textit{Program Synthesis by Sketching}. PhD thesis, University of California, Berkeley.
+
 \bibitem[Solomonoff(1964)]{solomonoff1964formal}
-Solomonoff, Ray J. (1964). "A Formal Theory of Inductive Inference. Part I and Part II." \textit{Information and Control}, 7(1): 1--22, 7(2): 224--254. \url{https://doi.org/10.1016/S0019-9958(64)90223-2}
+Solomonoff, Ray J. (1964). ``A Formal Theory of Inductive Inference. Part I and Part II.'' \textit{Information and Control}, 7(1): 1--22, 7(2): 224--254. \url{https://doi.org/10.1016/S0019-9958(64)90223-2}
 
 \bibitem[Udrescu and Tegmark(2020)]{udrescu2020aifeynman}
-Udrescu, Silviu-Marian, and Max Tegmark (2020). "AI Feynman: A Physics-Inspired Method for Symbolic Regression." \textit{Science Advances}, 6(16): eaay2631. \url{https://doi.org/10.1126/sciadv.aay2631}
+Udrescu, Silviu-Marian, and Max Tegmark (2020). ``AI Feynman: A Physics-Inspired Method for Symbolic Regression.'' \textit{Science Advances}, 6(16): eaay2631. \url{https://doi.org/10.1126/sciadv.aay2631}
 
-\bibitem[van~de Schoot et~al.(2021)van~de Schoot, Depaoli, King, Kramer, M{\"a}rtens, Tadesse, Vannucci, Gelman, Veen, Willemsen, and Yau]{vandeschoot2021bayesian}
-van~de Schoot, Rens, Sarah Depaoli, Ruth King, Bianca Kramer, Kaspar M{\"a}rtens, Mahlet G. Tadesse, Marina Vannucci, Andrew Gelman, Duco Veen, Joukje Willemsen, and Christopher Yau (2021). "Bayesian Statistics and Modelling." \textit{Nature Reviews Methods Primers}, 1(1): 1--26. \url{https://doi.org/10.1038/s43586-020-00001-2}
+\bibitem[Wallace and Boulton(1968)]{wallace1968information}
+Wallace, C.~S., and D.~M. Boulton (1968). ``An Information Measure for Classification.'' \textit{The Computer Journal}, 11(2): 185--194. \url{https://doi.org/10.1093/comjnl/11.2.185}
 
 \end{thebibliography}
 

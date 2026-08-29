@@ -381,9 +381,12 @@ def run_study(
 
     if n_jobs and n_jobs != 1:
         from concurrent.futures import ProcessPoolExecutor
+        from functools import partial
+
         workers = None if n_jobs <= 0 else n_jobs
+        eval_fn = partial(evaluate_instance, max_depth=max_depth)
         with ProcessPoolExecutor(max_workers=workers) as ex:
-            outcomes = list(ex.map(evaluate_instance, problems, chunksize=8))
+            outcomes = list(ex.map(eval_fn, problems, chunksize=4))
     else:
         outcomes = [evaluate_instance(p, max_depth=max_depth) for p in problems]
 
@@ -409,7 +412,7 @@ def run_study(
         }
 
     payload = {
-        "protocol": "paper_A_option_C_v1",
+        "protocol": "paper_A_option_C_v1" if max_depth == 2 else f"paper_A_option_C_v1_d{max_depth}",
         "max_depth": max_depth,
         "delta_mdl_bits": 3.0,
         "noise_rate": noise_rate,

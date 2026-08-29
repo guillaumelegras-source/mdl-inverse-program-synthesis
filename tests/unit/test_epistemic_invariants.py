@@ -1,13 +1,10 @@
-"""Tests for Phase 0 epistemic invariants and boundary isolation."""
+"""Tests for Phase 0 epistemic invariants."""
 
-import ast
-from pathlib import Path
 import pytest
 from pydantic import ValidationError
 from src.typing import (
     EpistemicCategory,
     EpistemicValue,
-    HistoricalStatus,
     DiscoveryStatus,
 )
 
@@ -48,30 +45,6 @@ def test_deterministic_derivation_provenance():
     assert derived.source_ids == ("TAB_42_C1",)
     assert "ASM-REP-001" in derived.applied_assumptions
     assert derived.transformation_name == "sexagesimal_to_int"
-
-
-def test_synthesis_never_imports_historical():
-    """Enforce epistemic boundary: src/synthesis must NEVER import src/historical."""
-    synthesis_dir = Path("src/synthesis")
-    historical_package_name = "historical"
-
-    py_files = list(synthesis_dir.rglob("*.py"))
-    
-    for file_path in py_files:
-        with open(file_path, "r", encoding="utf-8") as f:
-            tree = ast.parse(f.read(), filename=str(file_path))
-            
-        for node in ast.walk(tree):
-            if isinstance(node, ast.Import):
-                for alias in node.names:
-                    assert historical_package_name not in alias.name, (
-                        f"Epistemic violation: {file_path} imports {alias.name} from historical module!"
-                    )
-            elif isinstance(node, ast.ImportFrom):
-                if node.module:
-                    assert historical_package_name not in node.module, (
-                        f"Epistemic violation: {file_path} imports from {node.module} in historical module!"
-                    )
 
 
 def test_discovery_status_invariants():

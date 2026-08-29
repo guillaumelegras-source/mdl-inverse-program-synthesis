@@ -1,19 +1,39 @@
-"""Experiments package exports."""
+"""Paper A study helpers."""
 
-from src.experiments.runner import (
-    NoveltyLevel,
-    EpistemicAuditReport,
-    ExperimentRunner,
-)
-from src.experiments.preregistration import (
-    CryptographicPreRegistrationRecord,
-    PreRegistrationEngine,
+from src.experiments.paper_a_study import (
+    N_SWEEP,
+    MAX_N,
+    InstanceOutcome,
+    wilson_interval,
+    two_proportion_ztest,
+    gmm_bic,
+    evaluate_instance,
+    confusion,
+    summarize_confusion,
+    auroc,
+    roc_points,
+    pr_points,
+    family_breakdown,
+    metrics_from_outcomes,
+    stratified_prefix,
+    run_study,
 )
 
 __all__ = [
-    "NoveltyLevel",
-    "EpistemicAuditReport",
-    "ExperimentRunner",
-    "CryptographicPreRegistrationRecord",
-    "PreRegistrationEngine",
+    "N_SWEEP",
+    "MAX_N",
+    "InstanceOutcome",
+    "wilson_interval",
+    "two_proportion_ztest",
+    "gmm_bic",
+    "evaluate_instance",
+    "confusion",
+    "summarize_confusion",
+    "auroc",
+    "roc_points",
+    "pr_points",
+    "family_breakdown",
+    "metrics_from_outcomes",
+    "stratified_prefix",
+    "run_study",
 ]

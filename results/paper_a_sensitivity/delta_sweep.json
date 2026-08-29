@@ -1,0 +1,134 @@
+{
+  "source": "results/paper_a/study_metrics.json",
+  "n": 5000,
+  "max_depth": 2,
+  "noise_rate": 0.05,
+  "note": "Scoring model unchanged; only the M0 margin is re-applied.",
+  "thresholds": {
+    "1.0": {
+      "tp": 925,
+      "fp": 39,
+      "tn": 2961,
+      "fn": 1075,
+      "n": 5000,
+      "precision": 0.959544,
+      "recall": 0.4625,
+      "fpr": 0.013,
+      "accuracy": 0.7772,
+      "f1": 0.624157,
+      "precision_ci95": [
+        0.9452,
+        0.9703
+      ],
+      "recall_ci95": [
+        0.4407,
+        0.4844
+      ],
+      "fpr_ci95": [
+        0.0095,
+        0.0177
+      ],
+      "rule": "accept iff delta_mdl_bits > 1.0",
+      "by_family_fp": {
+        "F01_RATIONAL_HARMONIC": {
+          "n": 375,
+          "accept": 2,
+          "fp": 2
+        },
+        "F15_DISCRETE_MODULAR_RESIDUE": {
+          "n": 375,
+          "accept": 29,
+          "fp": 29
+        },
+        "F17_CHAOTIC_EXPONENTIAL_TRAP": {
+          "n": 500,
+          "accept": 8,
+          "fp": 8
+        }
+      }
+    },
+    "3.0": {
+      "tp": 913,
+      "fp": 26,
+      "tn": 2974,
+      "fn": 1087,
+      "n": 5000,
+      "precision": 0.972311,
+      "recall": 0.4565,
+      "fpr": 0.008667,
+      "accuracy": 0.7774,
+      "f1": 0.6213,
+      "precision_ci95": [
+        0.9597,
+        0.981
+      ],
+      "recall_ci95": [
+        0.4348,
+        0.4784
+      ],
+      "fpr_ci95": [
+        0.0059,
+        0.0127
+      ],
+      "rule": "accept iff delta_mdl_bits > 3.0",
+      "by_family_fp": {
+        "F01_RATIONAL_HARMONIC": {
+          "n": 375,
+          "accept": 1,
+          "fp": 1
+        },
+        "F15_DISCRETE_MODULAR_RESIDUE": {
+          "n": 375,
+          "accept": 18,
+          "fp": 18
+        },
+        "F17_CHAOTIC_EXPONENTIAL_TRAP": {
+          "n": 500,
+          "accept": 7,
+          "fp": 7
+        }
+      }
+    },
+    "5.0": {
+      "tp": 889,
+      "fp": 13,
+      "tn": 2987,
+      "fn": 1111,
+      "n": 5000,
+      "precision": 0.985588,
+      "recall": 0.4445,
+      "fpr": 0.004333,
+      "accuracy": 0.7752,
+      "f1": 0.612681,
+      "precision_ci95": [
+        0.9755,
+        0.9916
+      ],
+      "recall_ci95": [
+        0.4228,
+        0.4664
+      ],
+      "fpr_ci95": [
+        0.0025,
+        0.0074
+      ],
+      "rule": "accept iff delta_mdl_bits > 5.0",
+      "by_family_fp": {
+        "F15_DISCRETE_MODULAR_RESIDUE": {
+          "n": 375,
+          "accept": 7,
+          "fp": 7
+        },
+        "F17_CHAOTIC_EXPONENTIAL_TRAP": {
+          "n": 500,
+          "accept": 6,
+          "fp": 6
+        }
+      }
+    }
+  },
+  "wilson_frozen_check": [
+    0.9597376784941458,
+    0.9810354057651827
+  ]
+}

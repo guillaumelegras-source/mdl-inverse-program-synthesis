@@ -20,10 +20,6 @@ from src.dsl.primitives import (
     PRIMITIVE_COPY,
 )
 from src.dsl.dsl import DSL
-from src.dsl.expressivity import (
-    ExpressivityReport,
-    run_random_noise_stress_test,
-)
 
 __all__ = [
     "Primitive",
@@ -42,6 +38,4 @@ __all__ = [
     "PRIMITIVE_COMPARE",
     "PRIMITIVE_COPY",
     "DSL",
-    "ExpressivityReport",
-    "run_random_noise_stress_test",
 ]

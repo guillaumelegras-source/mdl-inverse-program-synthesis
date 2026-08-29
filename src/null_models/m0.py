@@ -21,7 +21,7 @@ class NullComparisonResult(BaseModel):
 class NullModelM0(BaseModel):
     """Statistical baseline M0: independent column encoding, no procedural coupling.
 
-    Paper A uses a 3.0-bit distinguishability margin (Bayes factor 8, Jeffreys 'strong').
+    Paper A uses a 3.0-bit distinguishability margin (working threshold BF=8, not Jeffreys 'strong').
     """
     model_config = ConfigDict(frozen=True)
 

@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: "Please cite the pre-print and this repository."
+title: "Two-Part MDL for Inverse Program Synthesis from Short Tables with Discrete Cell Noise"
+authors:
+  - family-names: Legras
+    given-names: Guillaume
+version: "4.1.0"
+date-released: 2026-08-29
+license: CC-BY-4.0
+abstract: >-
+  The study reconstructs arithmetic programs from 6-row rational tables
+  with discrete cell noise, using Two-Part MDL against a structureless
+  null M0.

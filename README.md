@@ -2,13 +2,17 @@
 
 Frozen companion code for:
 
-> Guillaume Legras. *Two-Part MDL for Inverse Program Synthesis from Short Tables with Discrete Cell Noise.* Pre-print, August 2026 (v1.3.1).
+> Guillaume Legras. *Two-Part MDL for Inverse Program Synthesis from Short Tables with Discrete Cell Noise.* Pre-print, August 2026 (v4.1.0).
 
 The study reconstructs arithmetic programs from **6-row** rational tables with **discrete cell noise**, using Two-Part MDL against a structureless null \(M_0\). Search is exhaustive \(\mathrm{DSL}_0\) enumeration at depth \(d\le 2\).
 
 This repository is **not** an application to historical tablets, FPGA traces, or neural symbolic regression. Those are out of scope.
 
+**Version:** 4.1.0
+
 **License:** [CC BY 4.0](LICENSE)
+
+Large language models were used as writing and programming assistants. All scientific claims, protocol constants, numerical results, and bibliographic entries were checked by the author against the frozen artefacts; the author takes full responsibility for the contents.
 
 ## Canonical path (Paper A protocol)
 
@@ -23,9 +27,11 @@ This repository is **not** an application to historical tablets, FPGA traces, or
 | Figures from JSON | `scripts/generate_paper_a_figures_from_results.py` |
 | Protocol tests | `tests/scientific/test_paper_a_protocol.py` |
 | Frozen metrics | `results/paper_a/study_summary.json` |
-| Manuscript | `paper/main.tex` → `paper/main.pdf` |
+| Sensitivity Δ/ε | `results/paper_a_sensitivity/` |
+| Manuscript | `paper/main.tex` (v4.1.0; snapshot `paper/main_v41.tex`) → `paper/main.pdf` |
+| Reproducibility | [`ARTIFACT.md`](ARTIFACT.md) |
 
-Do **not** run `scripts/build_definitive_paper_A.py` (deprecated; it embeds a pre-replay draft). Do **not** use `scripts/generate_perfect_figures.py`. The older `replication_kit/` is not the Paper A entry point.
+Do **not** run deprecated figure/benchmark scripts from older lab trees. The Paper A entry point is the table above.
 
 ## Protocol (frozen)
 
@@ -42,8 +48,10 @@ Python 3.11+.
 
 ```bash
 python -m pip install -e ".[dev]"
-python -m pytest tests/scientific/test_paper_a_protocol.py -q
+python -m pytest tests -q
 ```
+
+See [ARTIFACT.md](ARTIFACT.md) for the TMLR-oriented artefact list (repo layout, replay commands, figure and table regeneration, Python versions). See [CONTRIBUTING.md](CONTRIBUTING.md) for install and protocol tests.
 
 ## Reproduce the study
 
@@ -58,8 +66,28 @@ Compile the paper (Tectonic or another XeLaTeX-compatible engine):
 cd paper && tectonic -X compile main.tex
 ```
 
+## CI
+
+GitHub Actions (`.github/workflows/ci.yml`) runs on push and pull requests for Python **3.11** and **3.12**: checkout, setup-python, `pip install -e ".[dev]"`, then
+
+```bash
+python -m pytest tests -q
+```
+
+The frozen \(N=5000\) study is **not** executed in CI.
+
+## Cite
+
+Please cite the pre-print and this repository. Machine-readable citation metadata is in [`CITATION.cff`](CITATION.cff).
+
 ## Layout notes
 
-- `src/historical/`, `src/observation/historical_corpus.py`, and much of `docs/` are leftover from mixed lab work. They are not required to replay Paper A.
-- `reviews/` is **not** peer review and is gitignored.
-- `results/paper_a_option_b/` is an earlier labelling (F16/F19 as negatives), kept for the authors; it is not the frozen protocol.
+- `reviews/`, `legacy/`, and `archive/` are local-only (gitignored). They are not required to replay Paper A.
+- Duplicate PDF copies (`paper/main copie*.pdf`) and TeX snapshots (`paper/main_v*.tex`) are gitignored.
+
+To publish this tree on GitHub (after a clean commit):
+
+```bash
+gh repo create mdl-inverse-program-synthesis --public --source=. --remote=origin
+git push -u origin HEAD
+```

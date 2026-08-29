@@ -1,0 +1,224 @@
+{
+  "description": "External coherence check on eight public elementary maps. Same frozen DSL_0, costs, epsilon=0.05 scorer, Delta=3 bits. Not part of the N=5000 benchmark. No PySR comparison.",
+  "n_train": 6,
+  "x_univariate": [
+    0,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "xy_bivariate": [
+    [
+      2,
+      3
+    ],
+    [
+      3,
+      5
+    ],
+    [
+      4,
+      2
+    ],
+    [
+      5,
+      7
+    ],
+    [
+      6,
+      3
+    ],
+    [
+      7,
+      4
+    ]
+  ],
+  "maps": [
+    {
+      "family": "Linear",
+      "equation": "y=2x",
+      "arity": 1,
+      "recovered": true,
+      "depth": 2,
+      "cost_bits": 3.5,
+      "program": "ADD(x0, x0)",
+      "d2": {
+        "accept": true,
+        "exact_fit": true,
+        "best_program": "ADD(x0, x0)",
+        "delta_mdl_bits": 30.8,
+        "L_P": 3.5
+      },
+      "d3": {
+        "accept": true,
+        "exact_fit": true,
+        "best_program": "ADD(x0, x0)",
+        "delta_mdl_bits": 30.8,
+        "L_P": 3.5
+      }
+    },
+    {
+      "family": "Affine",
+      "equation": "y=3x+1",
+      "arity": 1,
+      "recovered": true,
+      "depth": 3,
+      "cost_bits": 10.5,
+      "program": "ADD(ADD(x0, x0), ADD(x0, 1))",
+      "d2": {
+        "accept": false,
+        "exact_fit": false,
+        "best_program": "ADD(x0, 1)",
+        "delta_mdl_bits": -31.98,
+        "L_P": 5.5
+      },
+      "d3": {
+        "accept": true,
+        "exact_fit": true,
+        "best_program": "ADD(ADD(x0, x0), ADD(x0, 1))",
+        "delta_mdl_bits": 27.31,
+        "L_P": 10.5
+      }
+    },
+    {
+      "family": "Affine",
+      "equation": "y=x+2",
+      "arity": 1,
+      "recovered": true,
+      "depth": 2,
+      "cost_bits": 6.085,
+      "program": "ADD(x0, 2)",
+      "d2": {
+        "accept": true,
+        "exact_fit": true,
+        "best_program": "ADD(x0, 2)",
+        "delta_mdl_bits": 22.22,
+        "L_P": 6.085
+      },
+      "d3": {
+        "accept": true,
+        "exact_fit": true,
+        "best_program": "ADD(x0, 2)",
+        "delta_mdl_bits": 22.22,
+        "L_P": 6.085
+      }
+    },
+    {
+      "family": "Quadratic",
+      "equation": "y=x^2+2x",
+      "arity": 1,
+      "recovered": true,
+      "depth": 3,
+      "cost_bits": 9.0,
+      "program": "ADD(ADD(x0, x0), MUL(x0, x0))",
+      "d2": {
+        "accept": false,
+        "exact_fit": false,
+        "best_program": "MUL(x0, x0)",
+        "delta_mdl_bits": -21.76,
+        "L_P": 4.0
+      },
+      "d3": {
+        "accept": true,
+        "exact_fit": true,
+        "best_program": "ADD(ADD(x0, x0), MUL(x0, x0))",
+        "delta_mdl_bits": 37.54,
+        "L_P": 9.0
+      }
+    },
+    {
+      "family": "Product",
+      "equation": "y=xy",
+      "arity": 2,
+      "recovered": true,
+      "depth": 2,
+      "cost_bits": 4.0,
+      "program": "MUL(x0, x1)",
+      "d2": {
+        "accept": true,
+        "exact_fit": true,
+        "best_program": "MUL(x0, x1)",
+        "delta_mdl_bits": 38.64,
+        "L_P": 4.0
+      },
+      "d3": {
+        "accept": true,
+        "exact_fit": true,
+        "best_program": "MUL(x0, x1)",
+        "delta_mdl_bits": 38.64,
+        "L_P": 4.0
+      }
+    },
+    {
+      "family": "Fraction",
+      "equation": "y=(x+1)/(x-1)",
+      "arity": 1,
+      "recovered": true,
+      "depth": 3,
+      "cost_bits": 13.5,
+      "program": "DIV(ADD(x0, 1), SUB(x0, 1))",
+      "d2": {
+        "accept": false,
+        "exact_fit": false,
+        "best_program": "SUB(x0, 1)",
+        "delta_mdl_bits": -17.49,
+        "L_P": 5.5
+      },
+      "d3": {
+        "accept": true,
+        "exact_fit": true,
+        "best_program": "DIV(ADD(x0, 1), SUB(x0, 1))",
+        "delta_mdl_bits": 10.56,
+        "L_P": 13.5
+      }
+    },
+    {
+      "family": "Copy",
+      "equation": "y=x",
+      "arity": 1,
+      "recovered": true,
+      "depth": 2,
+      "cost_bits": 1.0,
+      "program": "x0",
+      "d2": {
+        "accept": true,
+        "exact_fit": true,
+        "best_program": "x0",
+        "delta_mdl_bits": 27.3,
+        "L_P": 1.0
+      },
+      "d3": {
+        "accept": true,
+        "exact_fit": true,
+        "best_program": "x0",
+        "delta_mdl_bits": 27.3,
+        "L_P": 1.0
+      }
+    },
+    {
+      "family": "Difference",
+      "equation": "y=x-y",
+      "arity": 2,
+      "recovered": true,
+      "depth": 2,
+      "cost_bits": 3.5,
+      "program": "SUB(x0, x1)",
+      "d2": {
+        "accept": true,
+        "exact_fit": true,
+        "best_program": "SUB(x0, x1)",
+        "delta_mdl_bits": 25.82,
+        "L_P": 3.5
+      },
+      "d3": {
+        "accept": true,
+        "exact_fit": true,
+        "best_program": "SUB(x0, x1)",
+        "delta_mdl_bits": 25.82,
+        "L_P": 3.5
+      }
+    }
+  ]
+}

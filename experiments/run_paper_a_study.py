@@ -17,6 +17,7 @@ def main() -> None:
     p = argparse.ArgumentParser()
     p.add_argument("--max-n", type=int, default=5000)
     p.add_argument("--jobs", type=int, default=0, help="Process workers; 0 = serial, -1 = all cores")
+    p.add_argument("--max-depth", type=int, default=2)
     p.add_argument("--noise-rate", type=float, default=0.05)
     p.add_argument("--results-dir", type=str, default="results/paper_a")
     args = p.parse_args()
@@ -24,6 +25,7 @@ def main() -> None:
     payload = run_study(
         max_n=args.max_n,
         sweep=sweep,
+        max_depth=args.max_depth,
         noise_rate=args.noise_rate,
         results_dir=args.results_dir,
         n_jobs=args.jobs,
