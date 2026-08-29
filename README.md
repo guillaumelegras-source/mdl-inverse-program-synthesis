@@ -10,6 +10,8 @@ This repository is **not** an application to historical tablets, FPGA traces, or
 
 **Version:** 4.1.0
 
+**Repository:** [github.com/guillaumelegras-source/mdl-inverse-program-synthesis](https://github.com/guillaumelegras-source/mdl-inverse-program-synthesis)
+
 **License:** [CC BY 4.0](LICENSE)
 
 Large language models were used as writing and programming assistants. All scientific claims, protocol constants, numerical results, and bibliographic entries were checked by the author against the frozen artefacts; the author takes full responsibility for the contents.
@@ -85,9 +87,4 @@ Please cite the pre-print and this repository. Machine-readable citation metadat
 - `reviews/`, `legacy/`, and `archive/` are local-only (gitignored). They are not required to replay Paper A.
 - Duplicate PDF copies (`paper/main copie*.pdf`) and TeX snapshots (`paper/main_v*.tex`) are gitignored.
 
-To publish this tree on GitHub (after a clean commit):
-
-```bash
-gh repo create mdl-inverse-program-synthesis --public --source=. --remote=origin
-git push -u origin HEAD
-```
+The public tree is [github.com/guillaumelegras-source/mdl-inverse-program-synthesis](https://github.com/guillaumelegras-source/mdl-inverse-program-synthesis).

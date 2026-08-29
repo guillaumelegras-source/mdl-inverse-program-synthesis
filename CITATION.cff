@@ -7,6 +7,8 @@ authors:
 version: "4.1.0"
 date-released: 2026-08-29
 license: CC-BY-4.0
+url: "https://github.com/guillaumelegras-source/mdl-inverse-program-synthesis"
+repository-code: "https://github.com/guillaumelegras-source/mdl-inverse-program-synthesis"
 abstract: >-
   The study reconstructs arithmetic programs from 6-row rational tables
   with discrete cell noise, using Two-Part MDL against a structureless
