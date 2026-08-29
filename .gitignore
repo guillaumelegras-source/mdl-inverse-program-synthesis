@@ -40,3 +40,6 @@ METHOD_DIFF.md
 REVIEW_RESPONSE.md
 REVIEW_RESPONSE_V3.md
 REVIEW_RESPONSE_V31.md
+
+# Sensitivity full score dumps (summaries stay in git)
+results/paper_a_sensitivity/**/study_metrics.json
