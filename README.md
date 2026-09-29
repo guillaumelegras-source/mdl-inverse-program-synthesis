@@ -4,6 +4,8 @@ Frozen companion code for:
 
 > Guillaume Legras. *Two-Part MDL for Inverse Program Synthesis from Short Tables with Discrete Cell Noise.* Pre-print, August 2026 (v4.1.0).
 
+**Preprint:** [10.5281/zenodo.23043524](https://doi.org/10.5281/zenodo.23043524) ([Zenodo record 23043524](https://zenodo.org/records/23043524)). This repository is the code, seeds, and JSON artefacts linked from that record.
+
 The study reconstructs arithmetic programs from **6-row** rational tables with **discrete cell noise**, using Two-Part MDL against a structureless null \(M_0\). Search is exhaustive \(\mathrm{DSL}_0\) enumeration at depth \(d\le 2\).
 
 This repository is **not** an application to historical tablets, FPGA traces, or neural symbolic regression. Those are out of scope.
@@ -80,7 +82,7 @@ The frozen \(N=5000\) study is **not** executed in CI.
 
 ## Cite
 
-Please cite the pre-print and this repository. Machine-readable citation metadata is in [`CITATION.cff`](CITATION.cff).
+Cite the preprint [10.5281/zenodo.23043524](https://doi.org/10.5281/zenodo.23043524) and this repository. Machine-readable citation metadata is in [`CITATION.cff`](CITATION.cff).
 
 ## Layout notes
 

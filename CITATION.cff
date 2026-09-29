@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "Please cite the pre-print and this repository."
+message: "Please cite the Zenodo preprint and this repository."
 title: "Two-Part MDL for Inverse Program Synthesis from Short Tables with Discrete Cell Noise"
 authors:
   - family-names: Legras
@@ -9,6 +9,21 @@ date-released: 2026-08-29
 license: CC-BY-4.0
 url: "https://github.com/guillaumelegras-source/mdl-inverse-program-synthesis"
 repository-code: "https://github.com/guillaumelegras-source/mdl-inverse-program-synthesis"
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.23043524
+    description: "Zenodo preprint of this study"
+preferred-citation:
+  type: article
+  title: "Two-Part MDL for Inverse Program Synthesis from Short Tables with Discrete Cell Noise"
+  authors:
+    - family-names: Legras
+      given-names: Guillaume
+  year: 2026
+  month: 9
+  doi: 10.5281/zenodo.23043524
+  url: "https://zenodo.org/records/23043524"
+  license: CC-BY-4.0
 abstract: >-
   The study reconstructs arithmetic programs from 6-row rational tables
   with discrete cell noise, using Two-Part MDL against a structureless

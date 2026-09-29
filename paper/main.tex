@@ -36,7 +36,8 @@
   \texttt{guillaume.legras@gmail.com}
 }
 
-\date{August 2026}
+\date{August 2026 \\[0.5em]
+\small \textbf{Legras (2026a)}}
 
 \begin{document}
 
@@ -58,7 +59,7 @@ Existing program synthesizers typically assume clean input--output examples, an 
 
 We formulate the problem as Two-Part Minimum Description Length over a finite arithmetic domain-specific language with five operators (addition, subtraction, multiplication, division, and copy). A candidate program is scored by a frozen compositional prior plus a five-channel discrete-jump likelihood, and is accepted only if it compresses the table by a fixed margin against a structureless Gaussian-marginal null $M_0$. Operator bit-costs are fixed before any experiment; they are not learned.
 
-Each benchmark instance is a six-row table. The integer $N$ counts independent tables, not rows. On a frozen 20-family draw of $N=5{,}000$ tables with cell-error rate $\varepsilon=0.05$, the gate attains precision $97.2\%$ (Wilson 95\% CI $[96.0\%, 98.1\%]$) and recall $45.7\%$ ($[43.5\%, 47.8\%]$) against a Recoverable positive class, with white-noise false-positive rate $0/500$. Bounded recall is a search-depth ceiling: raising enumeration from depth $d=2$ to $d=3$ lifts recall to $88.4\%$ at precision $98.0\%$. The protocol is a conservative, completely enumerated decision rule for short tables. It is not a scheme for universal induction.
+Each benchmark instance is a six-row table. The integer $N$ counts independent tables, not rows. On a frozen 20-family draw of $N=5{,}000$ tables with cell-error rate $\varepsilon=0.05$, the gate attains precision $97.2\%$ (Wilson 95\% CI $[96.0\%, 98.1\%]$) and table-level recall $45.7\%$ ($[43.5\%, 47.8\%]$) against a Recoverable positive class, with white-noise false-positive rate $0/500$. Bounded recall is a search-depth ceiling: raising enumeration from depth $d=2$ to $d=3$ lifts recall to $88.4\%$ at precision $98.0\%$. The protocol is a conservative, completely enumerated decision rule for short tables. It is not a scheme for universal induction.
 \end{abstract}
 
 \vspace{0.5em}
@@ -753,6 +754,9 @@ For every table the enumerator returns $P^*$ and the bit-margin $\Delta\mathcal{
     \item $\mathrm{FN}=1{,}087$: Recoverable tables rejected, almost all $d\ge 3$ or requiring constants outside $C_{\mathrm{init}}$, plus $43/153$ of $F_{16}$.
 \end{itemize}
 
+\paragraph{Scope of ``true positive''.}
+A true positive is a Recoverable table on which the gate accepts. We do not verify that the accepted program $P^*$ is functionally equivalent to the generator's map on the support. Some accepted tables therefore correspond to a different shallow program (e.g., $F_{05}$ accepted as a noisy $y=2x$, $F_{16}$ accepted as \texttt{COPY}). Precision and recall are properties of the table-level accept/reject decision, not of program recovery. A program-level recovery metric is left to future work.
+
 \begin{equation}
 \mathrm{PPV}=\frac{913}{939}=97.23\%,\qquad
 \mathrm{TPR}=\frac{913}{2000}=45.65\%,\qquad
@@ -848,7 +852,7 @@ Figure~\ref{fig:family} and the counts below are the $N=5{,}000$, $d\le 2$ famil
 \begin{itemize}
     \item Recovered at rate $1$: $F_{03}$ ($154/154$), $F_{04}$ ($154/154$), $F_{11}$ ($154/154$), $F_{19}$ ($153/153$).
     \item Mostly recovered as a noisy scaling: $F_{05}$ ($134/154$), consistent with encoding $+1$ as an arithmetic slip on $y=2x$.
-    \item Partial: $F_{16}$ ($110/153$), those tables where the threshold is invisible on the six-row support; $F_{13}$ ($52/154$), those exponents encodable without the literal $60$.
+    \item Partial: $F_{16}$ ($110/153$), those tables where the threshold is invisible on the six-row support; $F_{13}$ ($52/154$). Every $F_{13}$ accept is \texttt{COPY}: the $23$ draws with $e=0$, where the generator map is the identity, and $29$ of the $30$ draws with $e=-1$ ($y=60x_0$), which the scale-drift channel scores as \texttt{COPY}. Draws with $e\in\{1,2,-2\}$ are rejected.
     \item Not recovered ($0$ or $1$ accept): $F_{02}$, $F_{06}$, $F_{07}$, $F_{08}$, $F_{12}$, $F_{14}$.
     \item Conservative rejection: $F_{20}$ $0/500$, $F_{18}$ $0/500$, $F_{09}$ $0/375$, $F_{10}$ $0/375$, $F_{01}$ $1/375$, $F_{17}$ $7/500$.
     \item Residual false positives: $F_{15}$ $18/375$, $F_{17}$ $7/500$, $F_{01}$ $1/375$ ($26/26$ of all FP).
@@ -975,7 +979,7 @@ Headline precision, recall, and FPR are operating characteristics of that regime
 \label{sec:threats}
 
 \paragraph{Construct validity.}
-The positive class is the Recoverable cohort as defined by the protocol, not the subset of maps expressible at $d\le 2$. Headline recall $45.7\%$ is therefore a statement about that cohort, and is expected to be far below $615/615$. Raising $d_{\max}$ to $3$ on the same tables lifts recall to $88.4\%$ without a white-noise leak, which is evidence that those false negatives were a search ceiling rather than a labelling artefact (Section~\ref{sec:depth3}). Threshold family $F_{16}$ is only partially recovered at $d=2$ ($110/153$): when enough rows fall below $\theta$, \texttt{COPY} is no longer adequate ($148/153$ at $d=3$). Residual false positives at $d=2$ are modular residue $F_{15}$, chaotic map $F_{17}$, and one harmonic-mean accident. Those facts are properties of the construct, not post-hoc exclusions.
+The positive class is the Recoverable cohort as defined by the protocol, not the subset of maps expressible at $d\le 2$. Headline recall $45.7\%$ is therefore a statement about that cohort, and is expected to be far below $615/615$. Precision and recall count table-level accept/reject decisions: a true positive is a Recoverable table the gate accepts, and need not mean that $P^*$ matches the generator's map on the support. Raising $d_{\max}$ to $3$ on the same tables lifts recall to $88.4\%$ without a white-noise leak, which is evidence that those false negatives were a search ceiling rather than a labelling artefact (Section~\ref{sec:depth3}). Threshold family $F_{16}$ is only partially recovered at $d=2$ ($110/153$): when enough rows fall below $\theta$, \texttt{COPY} is no longer adequate ($148/153$ at $d=3$). Residual false positives at $d=2$ are modular residue $F_{15}$, chaotic map $F_{17}$, and one harmonic-mean accident. Those facts are properties of the construct, not post-hoc exclusions.
 
 A second construct threat is grammar leakage: accidental alignment of generator code with the synthesizer. Mitigation is architectural rather than rhetorical. The synthesizer enumerates $\text{DSL}_0$ ASTs; the generators are independent Python routines with loops, dynamic arrays, and modular arithmetic that cannot be formed by concatenating $\text{DSL}_0$ nodes. Operator costs were frozen before the $N=5{,}000$ run (Section~\ref{sec:costs}). Companion protocol tests check $\text{DSL}_0$, Recoverable labels, and the $40/30/20/10$ split.
 \label{sec:construct}

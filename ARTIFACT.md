@@ -2,7 +2,7 @@
 
 Companion artefact for:
 
-> Guillaume Legras. *Two-Part MDL for Inverse Program Synthesis from Short Tables with Discrete Cell Noise.* Pre-print, August 2026 (v4.1.0).
+> Guillaume Legras. *Two-Part MDL for Inverse Program Synthesis from Short Tables with Discrete Cell Noise.* Pre-print, August 2026 (v4.1.0). [10.5281/zenodo.23043524](https://doi.org/10.5281/zenodo.23043524).
 
 This file is the reproducibility entry point. Protocol constants are **frozen**. Do not edit `results/paper_a/*.json` to “fix” a table.
 
@@ -150,4 +150,4 @@ Includes $\mathrm{DSL}_0$ membership, Recoverable labels, $F_{11}$ / $F_{20}$ sm
 
 ## 10. Cite
 
-Machine-readable metadata: [`CITATION.cff`](CITATION.cff). License: CC BY 4.0.
+Preprint: [10.5281/zenodo.23043524](https://doi.org/10.5281/zenodo.23043524) ([record](https://zenodo.org/records/23043524)). Machine-readable metadata: [`CITATION.cff`](CITATION.cff). License: CC BY 4.0.
